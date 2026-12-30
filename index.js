@@ -1375,9 +1375,23 @@ async function apiListDocPaths(notebook) {
     const safe = String(notebook || "").replace(/[^A-Za-z0-9_-]/g, "");
     if (!safe) return [];
     try {
-        const r = await fetchSyncPost("/api/query/sql", { stmt: `SELECT DISTINCT hpath FROM blocks WHERE type = 'd' AND box = '${safe}' ORDER BY hpath ASC LIMIT 200` });
+        const r = await fetchSyncPost("/api/query/sql", {
+            stmt: `SELECT DISTINCT hpath FROM blocks WHERE type = 'd' AND box = '${safe}' AND (LENGTH(hpath) - LENGTH(REPLACE(hpath, '/', ''))) <= 2 ORDER BY hpath ASC LIMIT 200`
+        });
         if (r && r.code === 0 && Array.isArray(r.data)) {
-            return r.data.map((row) => String((row && row.hpath) || "").trim()).filter(Boolean);
+            const seen = new Set();
+            const out = [];
+            r.data.forEach((row) => {
+                const p = String((row && row.hpath) || "").trim();
+                const parts = p.split("/").filter(Boolean);
+                if (!parts.length || parts.length > 2) return;
+                const norm = "/" + parts.join("/");
+                if (!seen.has(norm)) {
+                    seen.add(norm);
+                    out.push(norm);
+                }
+            });
+            return out;
         }
     } catch (e) { /* ignore */ }
     return [];
@@ -3753,19 +3767,32 @@ function openDD(trigger, options, current, onPick) {
     if (same) return;
     document.querySelectorAll(".swr-dd.is-open").forEach((x) => x.classList.remove("is-open"));
     trigger.classList.add("is-open");
+    const r = trigger.getBoundingClientRect();
+    const curOpt = options.find((o) => o.value === current);
+    const valEl = trigger.querySelector(".swr-dd__val");
+    const curLabel = curOpt ? curOpt.label : (valEl ? valEl.textContent : trigger.textContent || "").trim();
+    const dotSvg = `<svg class="swr-dd-portal__dot" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35" stroke-dasharray="2.4 2.2"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>`;
+    const chevSvg = `<svg class="swr-dd-portal__chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 9.75L8 6.25l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const headHTML = `<button type="button" class="swr-dd-portal__head" data-dd-close="1"><span class="swr-dd-portal__headl">${dotSvg}<span class="swr-dd-portal__cur">${esc(curLabel)}</span></span>${chevSvg}</button>`;
+    const listHTML = `<div class="swr-dd-portal__list">${options.length ? options.map((o) => `<button type="button" class="swr-dd-portal__opt${o.value === current ? " is-on" : ""}" data-v="${esc(o.value)}"><span>${esc(o.label)}</span></button>`).join("") : `<div class="swr-blank">没有可选项</div>`}</div>`;
+
     const portal = document.createElement("div");
     portal.className = "swr-dd-portal";
-    portal.innerHTML = options.length ? options.map((o) => `<button type="button" class="${o.value === current ? "is-on" : ""}" data-v="${esc(o.value)}"><span>${esc(o.label)}</span></button>`).join("") : `<div class="swr-blank">没有可选项</div>`;
+    portal.innerHTML = headHTML + listHTML;
     document.body.appendChild(portal);
-    const r = trigger.getBoundingClientRect();
-    const pw = Math.max(r.width, 178);
+
+    const pw = Math.max(r.width, 196);
     portal.style.width = pw + "px";
     const ph = portal.offsetHeight;
-    let top = r.bottom + 6;
-    if (top + ph > window.innerHeight - 8 && r.top - ph - 6 > 8) top = r.top - ph - 6;
+    let top = r.top;
+    if (top + ph > window.innerHeight - 10 && r.bottom - ph > 8) {
+        top = r.bottom - ph;
+        portal.classList.add("is-up");
+    }
     portal.style.top = Math.max(8, top) + "px";
     portal.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left)) + "px";
 
+    const listEl = portal.querySelector(".swr-dd-portal__list");
     const onDown = (e) => {
         if (!portal.contains(e.target) && !trigger.contains(e.target)) closeDD();
     };
@@ -3777,8 +3804,13 @@ function openDD(trigger, options, current, onPick) {
             try { trigger.focus(); } catch (err) { /* ignore */ }
         }
     };
-    const onScroll = (e) => { if (e.target !== portal) closeDD(); };
+    const onScroll = (e) => { if (e.target !== portal && e.target !== listEl) closeDD(); };
     const onClick = (e) => {
+        if (e.target.closest("[data-dd-close]")) {
+            closeDD();
+            try { trigger.focus(); } catch (err) { /* ignore */ }
+            return;
+        }
         const b = e.target.closest("button[data-v]");
         if (!b) return;
         const val = b.dataset.v;
