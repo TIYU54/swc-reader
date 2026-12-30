@@ -3876,7 +3876,7 @@ function openModalBox(html, opts) {
     opts = opts || {};
     const mask = document.createElement("div");
     mask.className = "swr-modal";
-    mask.innerHTML = `<div class="swr-modal__box${opts.small ? " swr-modal__box--sm" : ""}${opts.look ? " swr-modal__box--look" : ""}${opts.bookedit ? " swr-modal__box--bookedit" : ""}">${html}</div>`;
+    mask.innerHTML = `<div class="swr-modal__box${opts.small ? " swr-modal__box--sm" : ""}${opts.look ? " swr-modal__box--look" : ""}${opts.bookedit ? " swr-modal__box--bookedit" : ""}${opts.review ? " swr-modal__box--review" : ""}">${html}</div>`;
     document.body.appendChild(mask);
     return mask;
 }
@@ -4026,12 +4026,26 @@ async function processCoverFile(file) {
     }
 }
 
+async function renderPdfPageToCanvas(page, canvas, vp, dpr) {
+    const scaleDpr = Number(dpr) || 1;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (ctx) {
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+    }
+    const params = { canvasContext: ctx, canvas, viewport: vp };
+    if (scaleDpr !== 1) params.transform = [scaleDpr, 0, 0, scaleDpr, 0, 0];
+    await page.render(params).promise;
+}
+
 async function capturePdfFirstPageCover(book) {
     const lib = await ReaderView.prototype.loadPdfJsLib();
     if (!lib || !lib.getDocument) throw new Error("当前环境未找到 PDF 渲染引擎");
     const base = String(book.file || "").split("/").pop();
     const url = PUBLIC_ROOT + "/books/" + encodeURIComponent(base) + "?v=" + (book.addedAt || 0);
-    const task = lib.getDocument({ url, cMapUrl: "/stage/protyle/js/pdf/cmaps/", cMapPacked: true });
+    const task = lib.getDocument(ReaderView.getPdfDocOptions(url));
     const pdfDoc = await task.promise;
     try {
         const page = await pdfDoc.getPage(1);
@@ -4042,10 +4056,7 @@ async function capturePdfFirstPageCover(book) {
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(vp.width));
         canvas.height = Math.max(1, Math.round(vp.height));
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        await renderPdfPageToCanvas(page, canvas, vp, 1);
         const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/jpeg", 0.88));
         if (!blob) throw new Error("首页截取失败");
         return { blob, ext: "jpg" };
@@ -4199,15 +4210,20 @@ function openBookDetailModal(app, book) {
 
 function openReadingReviewModal(app) {
     const daysMap = (app.stats && app.stats.days) || {};
-    const totalFmt = fmtMinutes(app.stats.total || 0);
-    const todayKey = fmtDateKey(new Date());
+    const books = Array.isArray(app.books) ? app.books : [];
+    const marks = Array.isArray(app.marks) ? app.marks : [];
+    const goal = Math.max(5, Number(app.config && app.config.dailyGoal) || 30);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayKey = fmtDateKey(today);
     const todayMin = Math.round((daysMap[todayKey] || 0) / 60);
-    const goal = app.config.dailyGoal || 30;
-    const weekMin = Math.round(weekDays(app.stats).reduce((s, d) => s + d.sec, 0) / 60);
+    const goalPct = clamp(Math.round((todayMin / goal) * 100), 0, 100);
+    const weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+    const weekShort = ["一", "二", "三", "四", "五", "六", "日"];
 
+    // Streaks
     let curStreak = 0;
-    const curD = new Date();
-    curD.setHours(0, 0, 0, 0);
+    const curD = new Date(today);
     if (!((daysMap[fmtDateKey(curD)] || 0) > 0)) curD.setDate(curD.getDate() - 1);
     while ((daysMap[fmtDateKey(curD)] || 0) > 0) {
         curStreak++;
@@ -4215,9 +4231,7 @@ function openReadingReviewModal(app) {
         if (curStreak > 3650) break;
     }
     const activeDates = Object.keys(daysMap).filter((k) => (daysMap[k] || 0) > 0).sort();
-    let bestStreak = 0;
-    let run = 0;
-    let prevMs = 0;
+    let bestStreak = 0, run = 0, prevMs = 0;
     activeDates.forEach((k) => {
         const ms = new Date(k + "T00:00:00").getTime();
         if (prevMs && Math.round((ms - prevMs) / 86400000) === 1) run++;
@@ -4226,105 +4240,570 @@ function openReadingReviewModal(app) {
         prevMs = ms;
     });
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Book status & category stats
+    const finished = books.filter((b) => b.status === "finished")
+        .sort((a, b) => (b.lastReadAt || b.updatedAt || 0) - (a.lastReadAt || a.updatedAt || 0));
+    const readingList = books.filter((b) => b.status === "reading")
+        .sort((a, b) => (b.lastReadAt || b.updatedAt || 0) - (a.lastReadAt || a.updatedAt || 0));
+    const wantCount = books.filter((b) => b.status === "want").length;
+    const unreadCount = Math.max(0, books.length - finished.length - readingList.length - wantCount);
+    const noteMarks = marks.filter((m) => m.note && String(m.note).trim());
+
+    const catCount = new Map();
+    books.forEach((b) => {
+        const c = (b.category && String(b.category).trim()) || "未分类";
+        catCount.set(c, (catCount.get(c) || 0) + 1);
+    });
+    const catSorted = Array.from(catCount.entries()).sort((a, b) => b[1] - a[1]);
+    const topCatName = catSorted.length ? catSorted[0][0] : "";
+
+    // 16-week heatmap data (Monday-aligned)
     const dow = (today.getDay() + 6) % 7;
-    const startDate = new Date(today);
-    startDate.setDate(today.getDate() - dow - 15 * 7);
-    const weeks = [];
-    let activeDays16w = 0;
+    const startDate16w = new Date(today);
+    startDate16w.setDate(today.getDate() - dow - 15 * 7);
+    const weeks16 = [];
+    let activeDays16w = 0, totalSec16w = 0, peakDay16w = { k: "", min: 0 };
     for (let w = 0; w < 16; w++) {
         const col = [];
         let monthLabel = "";
         for (let r = 0; r < 7; r++) {
-            const d = new Date(startDate);
-            d.setDate(startDate.getDate() + w * 7 + r);
+            const d = new Date(startDate16w);
+            d.setDate(startDate16w.getDate() + w * 7 + r);
             const k = fmtDateKey(d);
             const isFuture = d > today;
             const sec = isFuture ? 0 : (daysMap[k] || 0);
             const min = Math.round(sec / 60);
-            if (!isFuture && sec > 0) activeDays16w++;
+            if (!isFuture && sec > 0) {
+                activeDays16w++;
+                totalSec16w += sec;
+                if (min > peakDay16w.min) peakDay16w = { k, min };
+            }
             const lvl = isFuture ? -1 : (sec <= 0 ? 0 : (min < 15 ? 1 : (min < 30 ? 2 : (min < 60 ? 3 : 4))));
             if (r === 0 && (w === 0 || d.getDate() <= 7)) monthLabel = (d.getMonth() + 1) + "月";
-            col.push({ k, min, lvl, isFuture });
+            col.push({ k, min, lvl, isFuture, isToday: k === todayKey, wd: weekNames[r] });
         }
-        weeks.push({ monthLabel, col });
+        weeks16.push({ monthLabel, col });
     }
+    const avgMin16w = activeDays16w ? Math.round(totalSec16w / 60 / activeDays16w) : 0;
 
-    const heatmapColsHTML = weeks.map((wk) => `
+    // Helper: compute period stats + trend bars + weekday rhythm
+    const computePeriod = (period) => {
+        const periodLabel = period === "30d" ? "近 30 天" : (period === "16w" ? "近 16 周" : (period === "year" ? `${today.getFullYear()} 年` : "全部历史"));
+        let startD = new Date(today);
+        if (period === "30d") startD.setDate(today.getDate() - 29);
+        else if (period === "16w") startD = new Date(startDate16w);
+        else if (period === "year") startD = new Date(today.getFullYear(), 0, 1);
+        else startD = activeDates.length ? new Date(activeDates[0] + "T00:00:00") : new Date(today.getFullYear(), 0, 1);
+
+        let totalSec = 0, activeDays = 0;
+        const wdSec = [0, 0, 0, 0, 0, 0, 0];
+        const wdCnt = [0, 0, 0, 0, 0, 0, 0];
+
+        if (period === "all") {
+            activeDates.forEach((k) => {
+                const sec = daysMap[k] || 0;
+                if (sec <= 0) return;
+                totalSec += sec;
+                activeDays++;
+                const dt = new Date(k + "T00:00:00");
+                const r = (dt.getDay() + 6) % 7;
+                wdSec[r] += sec;
+                wdCnt[r]++;
+            });
+            if (app.stats && Number(app.stats.total) > totalSec) totalSec = Number(app.stats.total);
+        } else {
+            const cur = new Date(startD);
+            while (cur <= today) {
+                const k = fmtDateKey(cur);
+                const sec = daysMap[k] || 0;
+                if (sec > 0) {
+                    totalSec += sec;
+                    activeDays++;
+                    const r = (cur.getDay() + 6) % 7;
+                    wdSec[r] += sec;
+                    wdCnt[r]++;
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+        }
+
+        // Build trend buckets
+        const buckets = [];
+        if (period === "30d") {
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const k = fmtDateKey(d);
+                const min = Math.round((daysMap[k] || 0) / 60);
+                buckets.push({
+                    label: (i === 29 || i === 15 || i === 0 || d.getDate() === 1) ? `${d.getMonth() + 1}/${d.getDate()}` : "",
+                    tip: `${k} · ${min} 分钟`,
+                    val: min
+                });
+            }
+        } else if (period === "16w") {
+            weeks16.forEach((wk, idx) => {
+                const min = wk.col.reduce((s, c) => s + (c.isFuture ? 0 : c.min), 0);
+                const firstK = wk.col[0] ? wk.col[0].k.slice(5) : "";
+                const lastK = wk.col[6] ? wk.col[6].k.slice(5) : "";
+                buckets.push({
+                    label: wk.monthLabel || (idx === 15 ? "本周" : ""),
+                    tip: `${firstK} ~ ${lastK} · 共 ${min} 分钟`,
+                    val: min
+                });
+            });
+        } else if (period === "year") {
+            const yr = today.getFullYear();
+            for (let m = 0; m < 12; m++) {
+                const prefix = `${yr}-${String(m + 1).padStart(2, "0")}-`;
+                let sec = 0;
+                Object.keys(daysMap).forEach((k) => { if (k.startsWith(prefix)) sec += (daysMap[k] || 0); });
+                const min = Math.round(sec / 60);
+                buckets.push({ label: `${m + 1}月`, tip: `${yr}年${m + 1}月 · 共 ${min} 分钟`, val: min });
+            }
+        } else {
+            // Last 12 months ending this month
+            for (let i = 11; i >= 0; i--) {
+                const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+                const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-`;
+                let sec = 0;
+                Object.keys(daysMap).forEach((k) => { if (k.startsWith(prefix)) sec += (daysMap[k] || 0); });
+                const min = Math.round(sec / 60);
+                buckets.push({
+                    label: (d.getMonth() === 0 || i === 11) ? `${String(d.getFullYear()).slice(2)}/${d.getMonth() + 1}月` : `${d.getMonth() + 1}月`,
+                    tip: `${d.getFullYear()}年${d.getMonth() + 1}月 · 共 ${min} 分钟`,
+                    val: min
+                });
+            }
+        }
+
+        const wdAvg = wdSec.map((s, i) => wdCnt[i] ? Math.round(s / 60 / wdCnt[i]) : 0);
+        const wdMax = Math.max(1, ...wdAvg);
+        let bestWdIdx = -1, bestWdVal = 0;
+        wdAvg.forEach((v, i) => { if (v > bestWdVal) { bestWdVal = v; bestWdIdx = i; } });
+
+        return {
+            periodLabel,
+            totalSec,
+            totalFmt: fmtMinutes(totalSec),
+            activeDays,
+            avgMin: activeDays ? Math.round(totalSec / 60 / activeDays) : 0,
+            buckets,
+            wdAvg,
+            wdMax,
+            bestWdIdx,
+            bestWdVal
+        };
+    };
+
+    // SVG Trend Chart builder
+    const buildTrendSvg = (buckets) => {
+        const W = 420, H = 128, padL = 8, padR = 8, padT = 16, padB = 22;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+        const maxVal = Math.max(10, ...buckets.map((b) => b.val));
+        const n = Math.max(1, buckets.length);
+        const step = innerW / n;
+        const barW = clamp(step * 0.56, 4, 22);
+        const peakVal = Math.max(...buckets.map((b) => b.val));
+
+        const gridLines = [0.25, 0.5, 0.75, 1].map((r) => {
+            const y = (padT + innerH * (1 - r)).toFixed(1);
+            return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="swr-rev-svg__grid"/>`;
+        }).join("");
+
+        const pts = [];
+        const bars = buckets.map((b, i) => {
+            const cx = padL + step * (i + 0.5);
+            const h = b.val > 0 ? Math.max(3, (b.val / maxVal) * innerH) : 2;
+            const y = padT + innerH - h;
+            pts.push([cx, y]);
+            const isPeak = peakVal > 0 && b.val === peakVal;
+            const cls = b.val <= 0 ? "swr-rev-svg__bar is-zero" : (isPeak ? "swr-rev-svg__bar is-peak" : "swr-rev-svg__bar");
+            return `<g class="swr-rev-svg__col" data-tip="${esc(b.tip)}">
+                <rect x="${(cx - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${innerH}" fill="transparent"/>
+                <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, barW / 2).toFixed(1)}" class="${cls}"/>
+                ${b.label ? `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" class="swr-rev-svg__lbl">${esc(b.label)}</text>` : ""}
+            </g>`;
+        }).join("");
+
+        let linePath = "";
+        if (peakVal > 0 && pts.length > 1) {
+            const dStr = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+            linePath = `<path d="${dStr}" class="swr-rev-svg__line"/>`;
+        }
+
+        return `<svg viewBox="0 0 ${W} ${H}" class="swr-rev-svg" preserveAspectRatio="none">
+            ${gridLines}
+            ${bars}
+            ${linePath}
+        </svg>`;
+    };
+
+    // Category Donut SVG builder
+    const catPalette = [
+        "var(--swr-accent)",
+        "color-mix(in srgb, var(--swr-accent) 72%, #38bdf8)",
+        "color-mix(in srgb, var(--swr-accent) 52%, #a78bfa)",
+        "color-mix(in srgb, var(--swr-accent) 48%, #34d399)",
+        "color-mix(in srgb, var(--swr-accent) 45%, #f59e0b)",
+        "color-mix(in srgb, var(--swr-text) 24%, transparent)"
+    ];
+    const topCats = catSorted.slice(0, 5);
+    const otherCatCount = catSorted.slice(5).reduce((s, x) => s + x[1], 0);
+    if (otherCatCount > 0) topCats.push(["其他", otherCatCount]);
+    const totalBooksCount = Math.max(0, books.length);
+    const donutR = 42, donutC = 2 * Math.PI * donutR;
+    let donutOffset = 0;
+    const donutSlices = totalBooksCount > 0 ? topCats.map(([name, cnt], idx) => {
+        const ratio = cnt / totalBooksCount;
+        const segLen = Math.max(2, ratio * donutC - (topCats.length > 1 ? 2.5 : 0));
+        const slice = `<circle cx="56" cy="56" r="${donutR}" fill="none" stroke="${catPalette[idx % catPalette.length]}" stroke-width="11" stroke-linecap="butt" stroke-dasharray="${segLen.toFixed(2)} ${(donutC - segLen).toFixed(2)}" stroke-dashoffset="${(-donutOffset).toFixed(2)}"/>`;
+        donutOffset += ratio * donutC;
+        return slice;
+    }).join("") : `<circle cx="56" cy="56" r="${donutR}" fill="none" stroke="color-mix(in srgb, var(--swr-text) 10%, transparent)" stroke-width="11"/>`;
+
+    const catLegendHTML = topCats.length ? topCats.map(([name, cnt], idx) => {
+        const pct = totalBooksCount ? Math.round((cnt / totalBooksCount) * 100) : 0;
+        return `<div class="swr-rev-catitem">
+            <i style="background:${catPalette[idx % catPalette.length]}"></i>
+            <span class="swr-rev-catitem__name">${esc(name)}</span>
+            <span class="swr-rev-catitem__val">${cnt} 本 <em>${pct}%</em></span>
+        </div>`;
+    }).join("") : `<div class="swr-rev-muted">书架暂未录入书籍</div>`;
+
+    // Status stacked bar
+    const statusItems = [
+        { k: "finished", lbl: "已读完", cnt: finished.length, col: "var(--swr-ok, #10b981)" },
+        { k: "reading", lbl: "在读", cnt: readingList.length, col: "var(--swr-accent)" },
+        { k: "want", lbl: "想读", cnt: wantCount, col: "var(--swr-warn, #f59e0b)" },
+        { k: "unread", lbl: "未读", cnt: unreadCount, col: "color-mix(in srgb, var(--swr-text) 18%, transparent)" }
+    ];
+    const statusBarHTML = totalBooksCount > 0 ? statusItems.filter((s) => s.cnt > 0).map((s) =>
+        `<span style="width:${(s.cnt / totalBooksCount * 100).toFixed(2)}%;background:${s.col}" title="${s.lbl} ${s.cnt} 本"></span>`
+    ).join("") : `<span style="width:100%;background:color-mix(in srgb, var(--swr-text) 10%, transparent)"></span>`;
+    const statusLegendHTML = statusItems.map((s) =>
+        `<span><i style="background:${s.col}"></i>${s.lbl} <b>${s.cnt}</b></span>`
+    ).join("");
+
+    // Currently reading spotlight (up to 4)
+    const marksByBook = new Map();
+    marks.forEach((m) => marksByBook.set(m.bookId, (marksByBook.get(m.bookId) || 0) + 1));
+    const readingHTML = readingList.length ? `<div class="swr-rev-reading">${readingList.slice(0, 4).map((b) => {
+        const pct = Math.round(bookPct(b));
+        const mkCnt = marksByBook.get(b.id) || 0;
+        return `<button type="button" class="swr-rev-rcard" data-open-book="${esc(b.id)}">
+            <div class="swr-rev-rcard__cov">${coverInnerHTML(b)}</div>
+            <div class="swr-rev-rcard__info">
+                <div class="swr-rev-rcard__title">${esc(b.title)}</div>
+                <div class="swr-rev-rcard__meta">${esc(b.author || "未知作者")}${mkCnt ? ` · ${mkCnt} 条划线` : ""}</div>
+                <div class="swr-rev-rcard__bar"><i style="width:${clamp(pct, 2, 100)}%"></i></div>
+                <div class="swr-rev-rcard__foot"><span>进度 ${pct}%</span><span class="swr-rev-rcard__go">继续阅读 →</span></div>
+            </div>
+        </button>`;
+    }).join("")}</div>` : "";
+
+    // Curated highlight gems (up to 4, prefer ones with thoughts)
+    const curatedMarks = marks.slice().sort((a, b) => {
+        const an = (a.note && String(a.note).trim()) ? 1 : 0;
+        const bn = (b.note && String(b.note).trim()) ? 1 : 0;
+        if (bn !== an) return bn - an;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+    }).slice(0, 4);
+    const quotesHTML = curatedMarks.length ? `<div class="swr-rev-quotes">${curatedMarks.map((m) => {
+        const bk = app.getBook ? app.getBook(m.bookId) : books.find((b) => b.id === m.bookId);
+        const dtStr = m.createdAt ? fmtDateKey(new Date(m.createdAt)) : "";
+        const txt = String(m.text || "").trim();
+        const note = String(m.note || "").trim();
+        return `<button type="button" class="swr-rev-quote" data-jump-mark="${esc(m.id)}">
+            <div class="swr-rev-quote__txt">${esc(txt.length > 110 ? txt.slice(0, 110) + "…" : txt)}</div>
+            ${note ? `<div class="swr-rev-quote__note">${esc(note.length > 72 ? note.slice(0, 72) + "…" : note)}</div>` : ""}
+            <div class="swr-rev-quote__foot"><span>《${esc((bk && bk.title) || "未知书籍")}》</span><span>${esc(dtStr)}</span></div>
+        </button>`;
+    }).join("")}</div>` : "";
+
+    // Finished wall
+    const nearestBook = readingList.slice().sort((a, b) => bookPct(b) - bookPct(a))[0];
+    const wallHTML = finished.length
+        ? `<div class="swr-rev-wall">${finished.map((b) => `
+            <button type="button" class="swr-rev-witem" data-detail="${esc(b.id)}" title="${esc(b.title)}${b.review ? " — " + b.review.slice(0, 60) : ""}">
+                <div class="swr-rev-witem__cov">${coverInnerHTML(b)}</div>
+                <div class="swr-rev-witem__title">${esc(b.title)}</div>
+                ${b.rating > 0 ? `<div class="swr-rev-witem__stars">${"★".repeat(b.rating)}</div>` : `<div class="swr-rev-witem__sub">${esc(b.author || "已读完")}</div>`}
+            </button>
+        `).join("")}</div>`
+        : `<div class="swr-rev-empty">
+            <span>还没有标记为「已读完」的书，完成第一本书后会陈列在这面画廊里。</span>
+            ${nearestBook ? `<button type="button" class="swr-rev-empty__btn" data-open-book="${esc(nearestBook.id)}">继续攻读《${esc(nearestBook.title)}》（${Math.round(bookPct(nearestBook))}%）</button>` : ""}
+        </div>`;
+
+    // Heatmap columns HTML
+    const heatmapColsHTML = weeks16.map((wk) => `
         <div class="swr-hm__col">
             <div class="swr-hm__m">${esc(wk.monthLabel)}</div>
             ${wk.col.map((c) => c.lvl < 0
                 ? `<span class="swr-hm__cell is-future"></span>`
-                : `<span class="swr-hm__cell swr-hm__cell--${c.lvl}" title="${esc(c.k)} · ${c.min > 0 ? c.min + " 分钟" : "未阅读"}"></span>`
+                : `<span class="swr-hm__cell swr-hm__cell--${c.lvl}${c.isToday ? " is-today" : ""}" data-htip="${esc(c.k)} ${c.wd} · ${c.min > 0 ? c.min + " 分钟" : "未阅读"}" title="${esc(c.k)} ${c.wd} · ${c.min > 0 ? c.min + " 分钟" : "未阅读"}"></span>`
             ).join("")}
         </div>
     `).join("");
 
-    const catCount = new Map();
-    app.books.forEach((b) => {
-        const c = b.category || "未分类";
-        catCount.set(c, (catCount.get(c) || 0) + 1);
-    });
-    const catRows = Array.from(catCount.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const maxCat = catRows.length ? catRows[0][1] : 1;
+    // Personalized hero insight
+    const insightParts = [];
+    if (curStreak >= 2) insightParts.push(`已连续阅读 ${curStreak} 天`);
+    else if (todayMin > 0) insightParts.push(`今日已读 ${todayMin} 分钟`);
+    if (topCatName && books.length > 0) insightParts.push(`书库以「${topCatName}」为主`);
+    if (readingList.length > 0) insightParts.push(`正在精读《${readingList[0].title}》`);
+    else if (finished.length > 0) insightParts.push(`已完读 ${finished.length} 本书`);
+    const heroInsight = insightParts.length ? insightParts.join(" · ") : "记录每一页停留与思考，慢慢长出你的个人书房档案";
 
-    const finished = app.books.filter((b) => b.status === "finished")
-        .sort((a, b) => (b.lastReadAt || b.updatedAt || 0) - (a.lastReadAt || a.updatedAt || 0));
+    // Goal ring math
+    const ringR = 23, ringC = 2 * Math.PI * ringR;
+    const ringDash = (goalPct / 100) * ringC;
 
-    const wallHTML = finished.length
-        ? `<div class="swr-wall">${finished.map((b) => `
-            <button type="button" class="swr-wall__item" data-detail="${esc(b.id)}" title="${esc(b.title)}${b.review ? " — " + b.review.slice(0, 60) : ""}">
-                <div class="swr-wall__cover">${coverInnerHTML(b)}</div>
-                <div class="swr-wall__title">${esc(b.title)}</div>
-                ${b.rating > 0 ? `<div class="swr-wall__stars">${"★".repeat(b.rating)}</div>` : `<div class="swr-wall__sub">${esc(b.author || "已读完")}</div>`}
-            </button>
-        `).join("")}</div>`
-        : `<div class="swr-review__empty">还没有标记为「已读完」的书，读完一本书后它会出现在这面封面墙上。</div>`;
+    let curPeriod = "16w";
+    const initP = computePeriod(curPeriod);
+    const allFmt = fmtMinutes((app.stats && app.stats.total) || 0);
+
+    const buildPeriodMetricsHTML = (pd) => `
+        <div class="swr-rev-metric">
+            <div class="swr-rev-metric__lbl">${esc(pd.periodLabel)}阅读</div>
+            <div class="swr-rev-metric__val">${esc(pd.totalFmt.n)}<span>${esc(pd.totalFmt.u)}</span></div>
+            <div class="swr-rev-metric__sub">${pd.activeDays ? `活跃 ${pd.activeDays} 天 · 日均 ${pd.avgMin} 分` : "暂无阅读记录"}</div>
+        </div>
+        <div class="swr-rev-metric">
+            <div class="swr-rev-metric__lbl">连读纪录</div>
+            <div class="swr-rev-metric__val">${curStreak}<span>天</span></div>
+            <div class="swr-rev-metric__sub">历史最长 ${bestStreak} 天</div>
+        </div>
+        <div class="swr-rev-metric">
+            <div class="swr-rev-metric__lbl">书库完读</div>
+            <div class="swr-rev-metric__val">${finished.length}<span>/ ${books.length} 本</span></div>
+            <div class="swr-rev-metric__sub">${readingList.length ? `在读 ${readingList.length} 本` : "可从书架开启一本"}</div>
+        </div>
+        <div class="swr-rev-metric">
+            <div class="swr-rev-metric__lbl">思维沉淀</div>
+            <div class="swr-rev-metric__val">${marks.length}<span>条划线</span></div>
+            <div class="swr-rev-metric__sub">${noteMarks.length ? `含想法批注 ${noteMarks.length} 条` : "阅读时划线自动汇总"}</div>
+        </div>
+    `;
+
+    const buildWeekdayHTML = (pd) => `
+        <div class="swr-rev-wdhead">
+            <span>星期阅读偏好</span>
+            <span>${pd.bestWdIdx >= 0 ? `${weekNames[pd.bestWdIdx]}最投入 · 均 ${pd.bestWdVal} 分` : "积累数据后自动呈现"}</span>
+        </div>
+        <div class="swr-rev-wdbars">
+            ${pd.wdAvg.map((v, i) => {
+                const h = v > 0 ? clamp(Math.round((v / pd.wdMax) * 100), 14, 100) : 8;
+                const isBest = i === pd.bestWdIdx && v > 0;
+                return `<div class="swr-rev-wdcol${isBest ? " is-best" : ""}" title="${weekNames[i]} · 活跃日均 ${v} 分钟">
+                    <div class="swr-rev-wdcol__track"><i style="height:${h}%"></i></div>
+                    <span>${weekShort[i]}</span>
+                </div>`;
+            }).join("")}
+        </div>
+    `;
 
     const mask = openModalBox(`
-        <div class="swr-modal__head">
-            <div class="swr-modal__titles">
-                <div class="swr-modal__title">阅读复盘</div>
-                <div class="swr-modal__sub">近 16 周活跃 ${activeDays16w} 天 · 历史最长连续 ${bestStreak} 天</div>
-            </div>
-            <button type="button" class="swr-modal__x" data-m="close">${ico("close")}</button>
-        </div>
-        <div class="swr-review">
-            <div class="swr-review__kpis">
-                <div class="swr-kpi"><div class="swr-kpi__val">${esc(totalFmt.n)}<span>${esc(totalFmt.u)}</span></div><div class="swr-kpi__lbl">累计阅读</div></div>
-                <div class="swr-kpi"><div class="swr-kpi__val">${todayMin}<span>/${goal}分</span></div><div class="swr-kpi__lbl">今日阅读</div></div>
-                <div class="swr-kpi"><div class="swr-kpi__val">${weekMin}<span>分钟</span></div><div class="swr-kpi__lbl">本周阅读</div></div>
-                <div class="swr-kpi"><div class="swr-kpi__val">${curStreak}<span>天</span></div><div class="swr-kpi__lbl">当前连续</div></div>
-                <div class="swr-kpi"><div class="swr-kpi__val">${finished.length}<span>本</span></div><div class="swr-kpi__lbl">已读完</div></div>
-                <div class="swr-kpi"><div class="swr-kpi__val">${app.marks.length}<span>条</span></div><div class="swr-kpi__lbl">累计划线</div></div>
-            </div>
-            <div class="swr-review__sec">
-                <div class="swr-review__sechead">
-                    <span>近 16 周阅读热力图</span>
-                    <span class="swr-hm__legend">少 <i class="swr-hm__cell swr-hm__cell--0"></i><i class="swr-hm__cell swr-hm__cell--1"></i><i class="swr-hm__cell swr-hm__cell--2"></i><i class="swr-hm__cell swr-hm__cell--3"></i><i class="swr-hm__cell swr-hm__cell--4"></i> 多</span>
-                </div>
-                <div class="swr-hm">
-                    <div class="swr-hm__days"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>
-                    <div class="swr-hm__grid">${heatmapColsHTML}</div>
-                </div>
-            </div>
-            ${catRows.length > 1 ? `<div class="swr-review__sec">
-                <div class="swr-review__sechead"><span>书架分类分布</span><span>共 ${app.books.length} 本</span></div>
-                <div class="swr-catbars">${catRows.map(([c, n]) => `
-                    <div class="swr-catbar-row">
-                        <span class="swr-catbar-row__name">${esc(c)}</span>
-                        <div class="swr-catbar-row__track"><i style="width:${Math.max(6, Math.round(n / maxCat * 100))}%"></i></div>
-                        <span class="swr-catbar-row__cnt">${n} 本</span>
+        <div class="swr-rev">
+            <header class="swr-rev-hero">
+                <div class="swr-rev-hero__top">
+                    <div class="swr-rev-hero__id">
+                        <div class="swr-rev-eyebrow">READING ARCHIVE · 书房复盘</div>
+                        <h2 class="swr-rev-title">我的阅读档案</h2>
+                        <p class="swr-rev-insight">${esc(heroInsight)}</p>
                     </div>
-                `).join("")}</div>
-            </div>` : ""}
-            <div class="swr-review__sec">
-                <div class="swr-review__sechead"><span>已读完书单封面墙</span><span>点击封面查看详情与书评</span></div>
-                ${wallHTML}
+                    <div class="swr-rev-hero__acts">
+                        <div class="swr-rev-tabs" data-rev-tabs>
+                            <button type="button" data-period="30d">近 30 天</button>
+                            <button type="button" data-period="16w" class="is-on">近 16 周</button>
+                            <button type="button" data-period="year">今年</button>
+                            <button type="button" data-period="all">全部</button>
+                        </div>
+                        <button type="button" class="swr-rev-close" data-m="close" title="关闭">${ico("close")}</button>
+                    </div>
+                </div>
+                <div class="swr-rev-hero__strip">
+                    <div class="swr-rev-goal" title="今日已读 ${todayMin} 分钟 / 目标 ${goal} 分钟">
+                        <svg viewBox="0 0 56 56" class="swr-rev-ring">
+                            <circle cx="28" cy="28" r="${ringR}" class="swr-rev-ring__bg"/>
+                            <circle cx="28" cy="28" r="${ringR}" class="swr-rev-ring__fg" stroke-dasharray="${ringDash.toFixed(2)} ${ringC.toFixed(2)}"/>
+                        </svg>
+                        <div class="swr-rev-goal__txt">
+                            <div class="swr-rev-goal__lbl">今日目标 · ${goalPct}%</div>
+                            <div class="swr-rev-goal__val">${todayMin}<span> / ${goal} 分钟</span></div>
+                        </div>
+                    </div>
+                    <div class="swr-rev-metrics" data-rev="metrics">${buildPeriodMetricsHTML(initP)}</div>
+                </div>
+            </header>
+
+            <div class="swr-rev-body">
+                <section class="swr-rev-card">
+                    <div class="swr-rev-card__head">
+                        <div class="swr-rev-card__titles">
+                            <h3>近 16 周阅读热力图</h3>
+                            <span class="swr-rev-card__meta">活跃 ${activeDays16w} 天 · 日均 ${avgMin16w} 分${peakDay16w.min > 0 ? ` · 峰值 ${peakDay16w.min} 分（${peakDay16w.k.slice(5)}）` : ""}</span>
+                        </div>
+                        <div class="swr-rev-card__right">
+                            <span class="swr-rev-htip" data-rev="htip">悬停格子查看详情</span>
+                            <span class="swr-hm__legend">少 <i class="swr-hm__cell swr-hm__cell--0"></i><i class="swr-hm__cell swr-hm__cell--1"></i><i class="swr-hm__cell swr-hm__cell--2"></i><i class="swr-hm__cell swr-hm__cell--3"></i><i class="swr-hm__cell swr-hm__cell--4"></i> 多</span>
+                        </div>
+                    </div>
+                    <div class="swr-hm">
+                        <div class="swr-hm__days"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                        <div class="swr-hm__grid">${heatmapColsHTML}</div>
+                    </div>
+                </section>
+
+                <div class="swr-rev-bento">
+                    <section class="swr-rev-card">
+                        <div class="swr-rev-card__head">
+                            <div class="swr-rev-card__titles">
+                                <h3>阅读节奏趋势</h3>
+                                <span class="swr-rev-card__meta" data-rev="trendmeta">${esc(initP.periodLabel)} · 悬停柱条查看</span>
+                            </div>
+                            <span class="swr-rev-ttip" data-rev="ttip"></span>
+                        </div>
+                        <div class="swr-rev-chart" data-rev="chart">${buildTrendSvg(initP.buckets)}</div>
+                        <div class="swr-rev-wd" data-rev="weekday">${buildWeekdayHTML(initP)}</div>
+                    </section>
+
+                    <section class="swr-rev-card">
+                        <div class="swr-rev-card__head">
+                            <div class="swr-rev-card__titles">
+                                <h3>阅读口味与书库结构</h3>
+                                <span class="swr-rev-card__meta">共 ${books.length} 本藏书</span>
+                            </div>
+                        </div>
+                        <div class="swr-rev-donutwrap">
+                            <div class="swr-rev-donut">
+                                <svg viewBox="0 0 112 112">${donutSlices}</svg>
+                                <div class="swr-rev-donut__center"><b>${books.length}</b><span>藏书</span></div>
+                            </div>
+                            <div class="swr-rev-catlist">${catLegendHTML}</div>
+                        </div>
+                        <div class="swr-rev-status">
+                            <div class="swr-rev-status__bar">${statusBarHTML}</div>
+                            <div class="swr-rev-status__leg">${statusLegendHTML}</div>
+                        </div>
+                    </section>
+                </div>
+
+                ${readingHTML ? `<section class="swr-rev-card">
+                    <div class="swr-rev-card__head">
+                        <div class="swr-rev-card__titles">
+                            <h3>正在精读</h3>
+                            <span class="swr-rev-card__meta">当前在读 ${readingList.length} 本 · 点击直接续读</span>
+                        </div>
+                    </div>
+                    ${readingHTML}
+                </section>` : ""}
+
+                ${quotesHTML ? `<section class="swr-rev-card">
+                    <div class="swr-rev-card__head">
+                        <div class="swr-rev-card__titles">
+                            <h3>精选划线与灵感</h3>
+                            <span class="swr-rev-card__meta">优先展示带想法批注的摘录 · 点击直达原文</span>
+                        </div>
+                    </div>
+                    ${quotesHTML}
+                </section>` : ""}
+
+                <section class="swr-rev-card">
+                    <div class="swr-rev-card__head">
+                        <div class="swr-rev-card__titles">
+                            <h3>阅毕画廊</h3>
+                            <span class="swr-rev-card__meta">${finished.length ? `已读完 ${finished.length} 本 · 点击封面查看书评与详情` : "期待你的第一本完读作品"}</span>
+                        </div>
+                    </div>
+                    ${wallHTML}
+                </section>
             </div>
+
+            <footer class="swr-rev-foot">
+                <span>累计阅读 ${esc(allFmt.n)}${esc(allFmt.u)} · 数据实时汇总自书房书库</span>
+                <button type="button" class="swr-rev-export" data-rev-act="copy-md">复制复盘 Markdown</button>
+            </footer>
         </div>
-    `, { bookedit: true });
+    `, { review: true });
+
+    const metricsEl = mask.querySelector('[data-rev="metrics"]');
+    const chartEl = mask.querySelector('[data-rev="chart"]');
+    const wdEl = mask.querySelector('[data-rev="weekday"]');
+    const trendMetaEl = mask.querySelector('[data-rev="trendmeta"]');
+    const htipEl = mask.querySelector('[data-rev="htip"]');
+    const ttipEl = mask.querySelector('[data-rev="ttip"]');
+
+    const bindTrendHover = () => {
+        if (!chartEl || !ttipEl) return;
+        chartEl.onmouseover = (ev) => {
+            const col = ev.target.closest(".swr-rev-svg__col");
+            if (col && col.dataset.tip) ttipEl.textContent = col.dataset.tip;
+        };
+        chartEl.onmouseleave = () => { ttipEl.textContent = ""; };
+    };
+    bindTrendHover();
+
+    const hmGrid = mask.querySelector(".swr-hm__grid");
+    if (hmGrid && htipEl) {
+        hmGrid.addEventListener("mouseover", (ev) => {
+            const cell = ev.target.closest(".swr-hm__cell[data-htip]");
+            if (cell) htipEl.textContent = cell.dataset.htip;
+        });
+        hmGrid.addEventListener("mouseleave", () => {
+            htipEl.textContent = "悬停格子查看详情";
+        });
+    }
+
+    const switchPeriod = (pKey) => {
+        curPeriod = pKey;
+        const pd = computePeriod(pKey);
+        mask.querySelectorAll("[data-rev-tabs] button").forEach((btn) => {
+            btn.classList.toggle("is-on", btn.dataset.period === pKey);
+        });
+        if (metricsEl) metricsEl.innerHTML = buildPeriodMetricsHTML(pd);
+        if (chartEl) chartEl.innerHTML = buildTrendSvg(pd.buckets);
+        if (wdEl) wdEl.innerHTML = buildWeekdayHTML(pd);
+        if (trendMetaEl) trendMetaEl.textContent = `${pd.periodLabel} · 悬停柱条查看`;
+        if (ttipEl) ttipEl.textContent = "";
+        bindTrendHover();
+    };
+
+    const buildMarkdownReport = () => {
+        const pd = computePeriod(curPeriod);
+        const lines = [
+            `# 书房阅读复盘（${todayKey}）`,
+            ``,
+            `- **统计周期**：${pd.periodLabel}`,
+            `- **周期阅读**：${pd.totalFmt.n}${pd.totalFmt.u}（活跃 ${pd.activeDays} 天，日均 ${pd.avgMin} 分钟）`,
+            `- **累计阅读**：${allFmt.n}${allFmt.u}｜当前连续 ${curStreak} 天｜历史最长 ${bestStreak} 天`,
+            `- **书库概况**：共 ${books.length} 本（已读完 ${finished.length} / 在读 ${readingList.length} / 想读 ${wantCount} / 未读 ${unreadCount}）`,
+            `- **思维沉淀**：共 ${marks.length} 条划线（其中 ${noteMarks.length} 条含想法批注）`,
+            ``
+        ];
+        if (readingList.length) {
+            lines.push(`## 正在精读`);
+            readingList.slice(0, 6).forEach((b) => lines.push(`- 《${b.title}》${b.author ? " · " + b.author : ""} — ${Math.round(bookPct(b))}%`));
+            lines.push(``);
+        }
+        if (finished.length) {
+            lines.push(`## 已读完书单`);
+            finished.slice(0, 12).forEach((b) => lines.push(`- 《${b.title}》${b.rating > 0 ? " " + "★".repeat(b.rating) : ""}${b.review ? " — " + b.review.replace(/\s+/g, " ").slice(0, 80) : ""}`));
+            lines.push(``);
+        }
+        if (curatedMarks.length) {
+            lines.push(`## 精选划线`);
+            curatedMarks.forEach((m) => {
+                const bk = app.getBook ? app.getBook(m.bookId) : books.find((b) => b.id === m.bookId);
+                lines.push(`> ${String(m.text || "").trim()}`);
+                if (m.note && String(m.note).trim()) lines.push(`> 想法：${String(m.note).trim()}`);
+                lines.push(`> ——《${(bk && bk.title) || "未知书籍"}》\n`);
+            });
+        }
+        return lines.join("\n").trim();
+    };
 
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); cleanup(); } };
     const cleanup = () => {
@@ -4334,6 +4813,27 @@ function openReadingReviewModal(app) {
     document.addEventListener("keydown", onKey, true);
     mask.addEventListener("click", (e) => {
         if (e.target === mask || e.target.closest('[data-m="close"]')) { cleanup(); return; }
+        const tabBtn = e.target.closest("[data-rev-tabs] button[data-period]");
+        if (tabBtn) { switchPeriod(tabBtn.dataset.period); return; }
+        if (e.target.closest('[data-rev-act="copy-md"]')) {
+            copyText(buildMarkdownReport());
+            swrToast("已复制阅读复盘 Markdown，可直接粘贴到思源笔记", "ok", 2200);
+            return;
+        }
+        const openBtn = e.target.closest("[data-open-book]");
+        if (openBtn) {
+            const bid = openBtn.dataset.openBook;
+            cleanup();
+            if (bid) app.openBook(bid);
+            return;
+        }
+        const jumpBtn = e.target.closest("[data-jump-mark]");
+        if (jumpBtn) {
+            const mid = jumpBtn.dataset.jumpMark;
+            cleanup();
+            if (mid) app.jumpToMark(mid);
+            return;
+        }
         const item = e.target.closest("[data-detail]");
         if (item) {
             const b = app.getBook(item.dataset.detail);
@@ -4342,7 +4842,6 @@ function openReadingReviewModal(app) {
         }
     });
 }
-
 function openEditBookModal(app, book) {
     if (!book) return;
     const fmt = BOOK_FORMAT_LABEL[book.format] || String(book.format || "").toUpperCase();
@@ -7104,30 +7603,44 @@ class ReaderView {
 
     /* ---------------- PDF（沉浸式原版 + 一键重排） ---------------- */
 
+    static getPdfDocOptions(url) {
+        const base = ReaderView._pdfjsBase || "/stage/protyle/js/pdf/";
+        return {
+            url,
+            cMapUrl: base + "cmaps/",
+            cMapPacked: true,
+            standardFontDataUrl: base + "standard_fonts/",
+            wasmUrl: base + "wasm/",
+            iccUrl: base + "iccs/",
+            useSystemFonts: true
+        };
+    }
+
     async loadPdfJsLib() {
         if (ReaderView._pdfjsLib && ReaderView._pdfjsLib.getDocument) return ReaderView._pdfjsLib;
         if (ReaderView._pdfjsPromise) return ReaderView._pdfjsPromise;
         ReaderView._pdfjsPromise = (async () => {
             const esmCandidates = [
-                ["/stage/protyle/js/pdf/pdf.min.mjs", "/stage/protyle/js/pdf/pdf.worker.min.mjs"],
-                ["/stage/protyle/js/pdf/build/pdf.mjs", "/stage/protyle/js/pdf/build/pdf.worker.mjs"]
+                ["/stage/protyle/js/pdf/pdf.min.mjs", "/stage/protyle/js/pdf/pdf.worker.min.mjs", "/stage/protyle/js/pdf/"],
+                ["/stage/protyle/js/pdf/build/pdf.mjs", "/stage/protyle/js/pdf/build/pdf.worker.mjs", "/stage/protyle/js/pdf/"]
             ];
-            for (const [src, worker] of esmCandidates) {
+            for (const [src, worker, base] of esmCandidates) {
                 try {
                     const mod = await import(src);
                     const lib = (mod && mod.getDocument) ? mod : (mod && mod.default && mod.default.getDocument ? mod.default : null);
                     if (lib) {
                         if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = worker;
+                        ReaderView._pdfjsBase = base;
                         ReaderView._pdfjsLib = lib;
                         return lib;
                     }
                 } catch (e) { /* try next */ }
             }
             const scriptCandidates = [
-                ["/stage/protyle/js/pdf/pdf.min.js", "/stage/protyle/js/pdf/pdf.worker.min.js"],
-                ["/stage/protyle/js/pdf/build/pdf.js", "/stage/protyle/js/pdf/build/pdf.worker.js"]
+                ["/stage/protyle/js/pdf/pdf.min.js", "/stage/protyle/js/pdf/pdf.worker.min.js", "/stage/protyle/js/pdf/"],
+                ["/stage/protyle/js/pdf/build/pdf.js", "/stage/protyle/js/pdf/build/pdf.worker.js", "/stage/protyle/js/pdf/"]
             ];
-            for (const [src, worker] of scriptCandidates) {
+            for (const [src, worker, base] of scriptCandidates) {
                 try {
                     await new Promise((resolve, reject) => {
                         const s = document.createElement("script");
@@ -7138,6 +7651,7 @@ class ReaderView {
                     });
                     if (window.pdfjsLib && window.pdfjsLib.getDocument) {
                         if (window.pdfjsLib.GlobalWorkerOptions) window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker;
+                        ReaderView._pdfjsBase = base;
                         ReaderView._pdfjsLib = window.pdfjsLib;
                         return window.pdfjsLib;
                     }
@@ -7196,13 +7710,23 @@ class ReaderView {
             if (!this.pdfDoc) {
                 const pdfjs = await this.loadPdfJsLib();
                 if (!pdfjs) throw new Error("PDF.js unavailable");
-                const pdfOpts = { url, cMapUrl: "/stage/protyle/js/pdf/cmaps/", cMapPacked: true };
+                const pdfOpts = ReaderView.getPdfDocOptions(url);
                 try {
                     const task = pdfjs.getDocument(pdfOpts);
                     this.pdfDoc = await task.promise;
                 } catch (firstErr) {
-                    const task = pdfjs.getDocument({ ...pdfOpts, disableRange: true, disableStream: true });
-                    this.pdfDoc = await task.promise;
+                    try {
+                        const task = pdfjs.getDocument({ ...pdfOpts, disableRange: true, disableStream: true });
+                        this.pdfDoc = await task.promise;
+                    } catch (secondErr) {
+                        const res = await fetch(url);
+                        if (!res.ok) throw secondErr;
+                        const buf = await res.arrayBuffer();
+                        const dataOpts = { ...pdfOpts, data: new Uint8Array(buf) };
+                        delete dataOpts.url;
+                        const task = pdfjs.getDocument(dataOpts);
+                        this.pdfDoc = await task.promise;
+                    }
                 }
                 this.pdfPageCount = this.pdfDoc.numPages || 0;
                 this._pdfOutline = await this.resolvePdfOutline(this.pdfDoc);
@@ -7221,19 +7745,27 @@ class ReaderView {
             this.markAsReading();
         } catch (err) {
             try { console.warn("[swc-reader] PDF 渲染失败，已回退系统预览", err); } catch (e) { /* ignore */ }
-            this._pdfFallback = true;
-            if (rd) rd.classList.add("swr-reader--pdf-fallback");
-            if (foot) foot.style.display = "none";
-            const toc = rd && rd.querySelector("[data-swr-toc]");
-            if (toc) toc.classList.add("is-closed");
-            if (stage) {
-                stage.classList.remove("swr-stage--pdf-canvas", "swr-stage--pdf-spread");
-                stage.innerHTML = `<div class="swr-pdfwrap">
-                    <iframe class="swr-pdf" src="${esc(url)}#toolbar=1&view=FitH" title="${esc(this.book.title)}"></iframe>
-                    <div class="swr-pdfnote"><span>内置 PDF 渲染器暂不可用，已切换系统预览</span><button type="button" data-act="pdf-open">在新窗口打开</button></div>
-                </div>`;
-            }
+            this.enterPdfFallback("内置 PDF 渲染器暂不可用，已切换系统预览");
             this.markAsReading();
+        }
+    }
+
+    enterPdfFallback(msg) {
+        const stage = this.stageEl;
+        const rd = this.rootEl;
+        const url = this.pdfUrl || "";
+        this._pdfFallback = true;
+        if (rd) rd.classList.add("swr-reader--pdf-fallback");
+        const foot = rd && rd.querySelector(".swr-rfoot");
+        if (foot) foot.style.display = "none";
+        const toc = rd && rd.querySelector("[data-swr-toc]");
+        if (toc) toc.classList.add("is-closed");
+        if (stage) {
+            stage.classList.remove("swr-stage--pdf-canvas", "swr-stage--pdf-spread");
+            stage.innerHTML = `<div class="swr-pdfwrap">
+                <iframe class="swr-pdf" src="${esc(url)}#toolbar=1&view=FitH" title="${esc(this.book.title)}"></iframe>
+                <div class="swr-pdfnote"><span>${esc(msg || "内置 PDF 渲染器暂不可用，已切换系统预览")}</span><button type="button" data-act="pdf-open">在新窗口打开</button></div>
+            </div>`;
         }
     }
 
@@ -7326,9 +7858,12 @@ class ReaderView {
         const key = `${pIdx}:${maxSlotW}x${availH}@${dpr}`;
         if (this._pdfSpreadCache && this._pdfSpreadCache.has(key)) {
             const hit = this._pdfSpreadCache.get(key);
+            if (hit && hit.canvas && hit.canvas.width > 0 && hit.canvas.height > 0) {
+                this._pdfSpreadCache.delete(key);
+                this._pdfSpreadCache.set(key, hit);
+                return hit;
+            }
             this._pdfSpreadCache.delete(key);
-            this._pdfSpreadCache.set(key, hit);
-            return hit;
         }
         if (this._pdfSpreadInflight && this._pdfSpreadInflight.has(key)) {
             return this._pdfSpreadInflight.get(key);
@@ -7336,22 +7871,18 @@ class ReaderView {
         const task = (async () => {
             const page = await this.pdfDoc.getPage(pIdx + 1);
             const baseVp = page.getViewport({ scale: 1 });
-            const maxH = Math.round(availH * 1.45);
+            const maxH = Math.max(320, availH);
             const scale = Math.min(maxSlotW / Math.max(1, baseVp.width), maxH / Math.max(1, baseVp.height));
             const vp = page.getViewport({ scale });
-            const w = Math.round(vp.width);
-            const h = Math.round(vp.height);
+            const w = Math.max(1, Math.round(vp.width));
+            const h = Math.max(1, Math.round(vp.height));
             const canvas = document.createElement("canvas");
             canvas.className = "swr-pdfpage__canvas";
-            canvas.width = Math.round(vp.width * dpr);
-            canvas.height = Math.round(vp.height * dpr);
+            canvas.width = Math.max(1, Math.round(vp.width * dpr));
+            canvas.height = Math.max(1, Math.round(vp.height * dpr));
             canvas.style.width = w + "px";
             canvas.style.height = h + "px";
-            const ctx = canvas.getContext("2d");
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, vp.width, vp.height);
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            await renderPdfPageToCanvas(page, canvas, vp, dpr);
             let tc = null;
             if (page.getTextContent) {
                 try { tc = await page.getTextContent(); } catch (e) { tc = null; }
@@ -7445,6 +7976,10 @@ class ReaderView {
         const pages = this.getPdfSpreadPages(pageIdx);
         if (!pages.length) return;
         const token = (this._pdfSpreadToken = (this._pdfSpreadToken || 0) + 1);
+        if (stage.clientWidth < 100 || stage.clientHeight < 100) {
+            await new Promise((r) => requestAnimationFrame(r));
+            if (token !== this._pdfSpreadToken || !this.isPdfSpread() || !stage.isConnected) return;
+        }
         const availW = Math.max(360, stage.clientWidth - 20);
         const availH = Math.max(320, stage.clientHeight - 12);
         const maxSlotW = pages.length === 2 ? Math.floor(availW / 2) : Math.min(availW, Math.round(availH * 0.92));
@@ -7455,9 +7990,13 @@ class ReaderView {
         this.saveProgressDebounced();
 
         const entries = await Promise.all(pages.map((pIdx) =>
-            this.getPdfSpreadPageEntry(pIdx, maxSlotW, availH, dpr).catch(() => null)
+            this.getPdfSpreadPageEntry(pIdx, maxSlotW, availH, dpr).catch((err) => { try { console.warn("[swc-reader] PDF 双页渲染失败", pIdx + 1, err); } catch (_) { /* ignore */ } return null; })
         ));
         if (token !== this._pdfSpreadToken || !this.isPdfSpread() || !stage.isConnected) return;
+        if (entries.every((e) => !e)) {
+            this.enterPdfFallback("PDF 页面渲染异常，已切换系统预览");
+            return;
+        }
 
         const spread = document.createElement("div");
         const turnCls = dir > 0 ? " is-turn-next" : (dir < 0 ? " is-turn-prev" : "");
@@ -7505,15 +8044,11 @@ class ReaderView {
             const canvas = pageEl.querySelector(".swr-pdfpage__canvas");
             if (canvas) {
                 pageEl.classList.remove("is-ready");
-                canvas.width = Math.round(vp.width * dpr);
-                canvas.height = Math.round(vp.height * dpr);
-                canvas.style.width = Math.round(vp.width) + "px";
-                canvas.style.height = Math.round(vp.height) + "px";
-                const ctx = canvas.getContext("2d");
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(0, 0, vp.width, vp.height);
-                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                canvas.width = Math.max(1, Math.round(vp.width * dpr));
+                canvas.height = Math.max(1, Math.round(vp.height * dpr));
+                canvas.style.width = Math.max(1, Math.round(vp.width)) + "px";
+                canvas.style.height = Math.max(1, Math.round(vp.height)) + "px";
+                await renderPdfPageToCanvas(page, canvas, vp, dpr);
                 if (!this.pdfMode || !pageEl.isConnected) return;
                 pageEl.classList.add("is-ready");
             }
@@ -7545,7 +8080,9 @@ class ReaderView {
                 textLayer.appendChild(frag);
             }
             this.renderPdfHighlightsOnPage(pageNum, pageEl);
-        } catch (e) { /* ignore single page error */ } finally {
+        } catch (e) {
+            try { console.warn("[swc-reader] PDF 第 " + pageNum + " 页渲染失败", e); } catch (_) { /* ignore */ }
+        } finally {
             this._pdfRendering.delete(pageNum);
         }
     }

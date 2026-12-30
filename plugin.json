@@ -2,7 +2,7 @@
   "name": "swc-reader",
   "author": "失焦",
   "url": "https://github.com/TIYU54/swc-reader",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "3.0.0",
   "backends": [
     "all"
