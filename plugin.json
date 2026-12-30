@@ -1,45 +1,45 @@
 {
-    "name": "swc-reader",
-    "author": "失焦",
-    "url": "https://github.com/TIYU54/swc-reader",
-    "version": "1.0.0",
-    "minAppVersion": "3.0.0",
-    "backends": [
-        "all"
-    ],
-    "frontends": [
-        "desktop",
-        "browser-desktop"
-    ],
-    "displayName": {
-        "default": "Study",
-        "zh_CN": "书房"
-    },
-    "description": {
-        "default": "An ebook reader in the same dashboard style as Project Hub: bookshelf with continue-reading banner, cover grid and filters, a clean reader for EPUB / TXT / Markdown with table of contents, highlights in five colors, notes, bookmarks, in-book search and read-aloud, a reading-notes view that exports to SiYuan documents, reading-time goals, 16 skins, follow-SiYuan theme and deep-night mode. Files live in the workspace, data syncs with the workspace.",
-        "zh_CN": "电子书阅读器：书架支持继续阅读横幅、封面网格、筛选排序与拖拽导入；阅读页支持 EPUB / TXT / Markdown，含目录、五色划线、想法批注、书签、书内搜索、朗读与排版设置；读书笔记可按书查看并一键导出为思源文档；附阅读时长目标、16 套皮肤、跟随思源与深夜模式，与「项目管家」「个人主页」同一套三栏仪表盘风格。"
-    },
-    "readme": {
-        "default": "README.md",
-        "zh_CN": "README_zh_CN.md"
-    },
-    "icon": "icon.png",
-    "preview": "preview.png",
-    "keywords": [
-        "电子书",
-        "阅读",
-        "阅读器",
-        "书架",
-        "epub",
-        "txt",
-        "markdown",
-        "pdf",
-        "划线",
-        "笔记",
-        "读书笔记",
-        "书签",
-        "朗读",
-        "reader",
-        "bookshelf"
-    ]
+  "name": "swc-reader",
+  "author": "失焦",
+  "url": "https://github.com/TIYU54/swc-reader",
+  "version": "1.0.1",
+  "minAppVersion": "3.0.0",
+  "backends": [
+    "all"
+  ],
+  "frontends": [
+    "desktop",
+    "browser-desktop"
+  ],
+  "displayName": {
+    "default": "Study",
+    "zh_CN": "书房"
+  },
+  "description": {
+    "default": "An ebook reader in the same dashboard style as Project Hub: bookshelf with continue-reading banner, cover grid and filters, a clean reader for EPUB / TXT / Markdown with table of contents, highlights in five colors, notes, bookmarks, in-book search and read-aloud, a reading-notes view that exports to SiYuan documents, reading-time goals, 16 skins, follow-SiYuan theme and deep-night mode. Files live in the workspace, data syncs with the workspace.",
+    "zh_CN": "电子书阅读器：书架支持继续阅读横幅、封面网格、筛选排序与拖拽导入；阅读页支持 EPUB / TXT / Markdown，含目录、五色划线、想法批注、书签、书内搜索、朗读与排版设置；读书笔记可按书查看并一键导出为思源文档；附阅读时长目标、16 套皮肤、跟随思源与深夜模式，与「项目管家」「个人主页」同一套三栏仪表盘风格。"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh_CN": "README_zh_CN.md"
+  },
+  "icon": "icon.png",
+  "preview": "preview.png",
+  "keywords": [
+    "电子书",
+    "阅读",
+    "阅读器",
+    "书架",
+    "epub",
+    "txt",
+    "markdown",
+    "pdf",
+    "划线",
+    "笔记",
+    "读书笔记",
+    "书签",
+    "朗读",
+    "reader",
+    "bookshelf"
+  ]
 }

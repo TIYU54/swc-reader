@@ -7105,7 +7105,7 @@ class ReaderView {
     /* ---------------- PDF（沉浸式原版 + 一键重排） ---------------- */
 
     async loadPdfJsLib() {
-        if (window.pdfjsLib && window.pdfjsLib.getDocument) return window.pdfjsLib;
+        if (ReaderView._pdfjsLib && ReaderView._pdfjsLib.getDocument) return ReaderView._pdfjsLib;
         if (ReaderView._pdfjsPromise) return ReaderView._pdfjsPromise;
         ReaderView._pdfjsPromise = (async () => {
             const esmCandidates = [
@@ -7118,7 +7118,7 @@ class ReaderView {
                     const lib = (mod && mod.getDocument) ? mod : (mod && mod.default && mod.default.getDocument ? mod.default : null);
                     if (lib) {
                         if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = worker;
-                        window.pdfjsLib = lib;
+                        ReaderView._pdfjsLib = lib;
                         return lib;
                     }
                 } catch (e) { /* try next */ }
@@ -7138,6 +7138,7 @@ class ReaderView {
                     });
                     if (window.pdfjsLib && window.pdfjsLib.getDocument) {
                         if (window.pdfjsLib.GlobalWorkerOptions) window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker;
+                        ReaderView._pdfjsLib = window.pdfjsLib;
                         return window.pdfjsLib;
                     }
                 } catch (e) { /* try next */ }
@@ -7195,8 +7196,14 @@ class ReaderView {
             if (!this.pdfDoc) {
                 const pdfjs = await this.loadPdfJsLib();
                 if (!pdfjs) throw new Error("PDF.js unavailable");
-                const task = pdfjs.getDocument({ url, cMapUrl: "/stage/protyle/js/pdf/cmaps/", cMapPacked: true });
-                this.pdfDoc = await task.promise;
+                const pdfOpts = { url, cMapUrl: "/stage/protyle/js/pdf/cmaps/", cMapPacked: true };
+                try {
+                    const task = pdfjs.getDocument(pdfOpts);
+                    this.pdfDoc = await task.promise;
+                } catch (firstErr) {
+                    const task = pdfjs.getDocument({ ...pdfOpts, disableRange: true, disableStream: true });
+                    this.pdfDoc = await task.promise;
+                }
                 this.pdfPageCount = this.pdfDoc.numPages || 0;
                 this._pdfOutline = await this.resolvePdfOutline(this.pdfDoc);
             }
@@ -7213,6 +7220,7 @@ class ReaderView {
             if (!this.isPdfSpread() && this.pdfCurPage > 0) this.scrollToPdfPage(this.pdfCurPage, true);
             this.markAsReading();
         } catch (err) {
+            try { console.warn("[swc-reader] PDF 渲染失败，已回退系统预览", err); } catch (e) { /* ignore */ }
             this._pdfFallback = true;
             if (rd) rd.classList.add("swr-reader--pdf-fallback");
             if (foot) foot.style.display = "none";
@@ -7384,7 +7392,7 @@ class ReaderView {
         textLayer.className = "swr-pdfpage__text";
         if (entry.tc && entry.tc.items) {
             const frag = document.createDocumentFragment();
-            const lib = window.pdfjsLib;
+            const lib = ReaderView._pdfjsLib || window.pdfjsLib;
             for (const item of entry.tc.items) {
                 if (!item.str) continue;
                 const span = document.createElement("span");
@@ -7516,7 +7524,7 @@ class ReaderView {
                 const tc = await page.getTextContent();
                 if (!this.pdfMode || !pageEl.isConnected) return;
                 const frag = document.createDocumentFragment();
-                const lib = window.pdfjsLib;
+                const lib = ReaderView._pdfjsLib || window.pdfjsLib;
                 for (const item of (tc.items || [])) {
                     if (!item.str) continue;
                     const span = document.createElement("span");
