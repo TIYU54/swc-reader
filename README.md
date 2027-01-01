@@ -1,8 +1,29 @@
 # Study (swc-reader)
 
-An ebook reader for SiYuan Note laid out like a single landing page: no white canvas shell, no sidebars and no right rail — the content sits directly on the page background. Across the top are a serif wordmark "书房", plain text navigation, a white pill search box, a pill "导入书籍" button and an appearance button; below them sit a display shelf and the collection, where the featured cover stands on a book stand. Large-radius cards, pill buttons and custom dropdowns. Ships 16 skins, 12 divider styles (liquid glass / arched page / stacked pages / ribbon bookmark / horizon / mountain mist / aurora / window light / starfield / archive tab / dot mist / plain), a follow-SiYuan theme mode and a deep-night mode.
+An ebook reader for SiYuan Note with no white canvas shell, sidebars or right rail: the content sits directly on the page background, and the same bookshelf layout comes in three full-page visual styles — Classic (dashboard landing page), Editorial (hard-edged poster in mustard yellow × cream × rust) and Luminous Glass (flowing iridescent background with floating liquid-glass cards). Across the top are a serif wordmark "书房", plain text navigation, a pill search box, a pill "导入书籍" button and an appearance button; below them sit a display shelf and the collection, where the featured cover stands on a book stand. Ships 17 built-in accent colors (including Rainbow) plus custom skins, a follow-SiYuan theme mode and a deep-night mode.
 
 Books live inside the SiYuan workspace, and the bookshelf, reading, highlights and reading notes all happen in a single tab.
+
+
+## Visual styles
+
+Switch in the Appearance popover or Settings → Overall style ("整体风格"). All three styles share the same bookshelf, reader and notes, and each honors the accent color (17 built-in + custom) and Light / Night / Follow SiYuan modes.
+
+### Classic
+
+The dashboard language shared with Project Hub and Homepage: large-radius cards, pill buttons, custom dropdowns and 12 shelf divider styles.
+
+### Editorial
+
+Mustard yellow `#E3A617`, cream `#FFF6E8`, rust `#B44B3B` and charcoal hard outlines, like an open illustrated magazine: square cards, hard shadows, oversized background watermark type, and a 3D folded-book illustration for books without covers; works with any accent color.
+
+![Study · Editorial style](https://raw.githubusercontent.com/TIYU54/swc-reader/main/assets/skin-skyroom.png)
+
+### Luminous Glass
+
+Large flowing iridescent color fields, a floating pill top bar, a 3D floating glass hero card and a glass gallery shelf: crisp in light mode and translucent at night, with molten-glass rims and a flowing liquid progress bar; works with any accent color, with Rainbow giving a flowing iridescent finish.
+
+![Study · Luminous Glass style](https://raw.githubusercontent.com/TIYU54/swc-reader/main/assets/skin-glass.png)
 
 ## Features
 
@@ -49,8 +70,8 @@ Books live inside the SiYuan workspace, and the bookshelf, reading, highlights a
 
 ### Appearance and settings
 
-- **Appearance**: 16 built-in skins (Mono, Indigo, Teal, Ocean, Amber, Rose, Slate, Violet, Forest, Pink, Mocha, Fog, Sage, Mauve, Clay, Oat); you can add custom color skins, rename or delete them (the first seven are fixed). Display modes: Light, Night, Follow SiYuan (reads SiYuan's current theme brightness and re-checks every 3 seconds).
-- **Settings**: Appearance (display mode, accent color, divider style — liquid glass / arched page / stacked pages / ribbon bookmark / horizon / mountain mist / aurora / window light / starfield / archive tab / dot mist / plain, in a 6×2 grid), Reading typography (with preview), Shelf & goal (default sort, daily goal in 5-minute steps), notebook for exported notes, About. Changes save automatically.
+- **Appearance**: three overall styles (Classic / Editorial / Luminous Glass); 17 built-in accent colors (Mono, Indigo, Teal, Ocean, Amber, Rose, Slate, Violet, Forest, Pink, Mocha, Fog, Sage, Mauve, Clay, Oat, Rainbow); you can add custom color skins, rename or delete them (the first seven are fixed); Editorial and Luminous Glass also apply accent colors and rainbow flow. Display modes: Light, Night, Follow SiYuan (reads SiYuan's current theme brightness and re-checks every 3 seconds).
+- **Settings**: Appearance (display mode, overall style, accent color), Reading typography (with preview), Shelf & goal (default sort, daily goal in 5-minute steps), notebook for exported notes, About. Changes save automatically. Classic style offers 12 divider styles (liquid glass / arched page / stacked pages / ribbon bookmark / horizon / mountain mist / aurora / window light / starfield / archive tab / dot mist / plain, in a 6×2 grid); Reading typography also offers header/footer bar styles (Frameless Mist / Split Islands / Obsidian / Folio).
 - **Reading stats**: time is accumulated while a book is open and stored per day; a single small-print line under the display-shelf button shows today's goal progress, this week's minutes, total time and finished books.
 
 ## Shortcuts

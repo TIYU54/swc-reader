@@ -122,17 +122,20 @@ const SKINS = [
     { key: "sage", name: "豆绿", color: "#7f9a8a" },
     { key: "mauve", name: "藕紫", color: "#8d7f9e" },
     { key: "clay", name: "豆沙", color: "#a97b82" },
-    { key: "oat", name: "燕麦", color: "#a89a82" }
+    { key: "oat", name: "燕麦", color: "#a89a82" },
+    { key: "rainbow", name: "彩虹", color: "#7768d6", swatch: "conic-gradient(from 0deg, #f07a9b, #f5b870, #e8d86b, #66c9a8, #6cb4ef, #9884ea, #f07a9b)" },
+    { key: "skyroom", name: "编辑风", color: "#E3A617" },
+    { key: "glass", name: "光影玻璃风", color: "#5e6cd4" }
 ];
 const THEME_MODES = [
     { key: "light", label: "浅色" },
     { key: "dark", label: "夜间" },
     { key: "auto", label: "跟随思源" }
 ];
-const FIXED_SKIN_KEYS = ["mono", "indigo", "teal", "ocean", "amber", "rose", "slate"];
+const FIXED_SKIN_KEYS = ["mono", "indigo", "teal", "ocean", "amber", "rose", "slate", "rainbow"];
 const isFixedSkin = (key) => FIXED_SKIN_KEYS.indexOf(key) !== -1;
 const SYSTEM_SKIN_KEY = "system";
-const isLockedSkin = (key) => isFixedSkin(key) || key === SYSTEM_SKIN_KEY;
+const isLockedSkin = (key) => isFixedSkin(key) || key === SYSTEM_SKIN_KEY || key === "skyroom" || key === "glass";
 
 /* 无封面图时自动生成封面的渐变配色（按书名哈希挑选） */
 const COVER_PALETTES = [
@@ -498,6 +501,75 @@ function applySystemSkinVars(dark) {
     }
 }
 
+function applyEditorialColors(cfg) {
+    const root = document.documentElement;
+    const names = ["--swr-editorial-main", "--swr-editorial-highlight", "--swr-editorial-accent", "--swr-editorial-sand", "--swr-editorial-soft", "--swr-editorial-paper", "--swr-editorial-dark-page", "--swr-editorial-dark-card", "--swr-editorial-dark-soft", "--swr-editorial-muted"];
+    const key = cfg && cfg.skin === "skyroom" ? cfg.editorialSkin : "";
+    const selected = key && key !== "skyroom" && allSkinsOf(cfg).find((skin) => skin.key === key);
+    const hsl = selected && hexToHsl(selected.color);
+    if (!hsl) {
+        names.forEach((name) => root.style.removeProperty(name));
+        return;
+    }
+    const { h, s } = hsl;
+    const saturation = Math.min(0.78, s * 0.9);
+    const main = hslToHex(h, saturation, 0.66);
+    const values = [main, hslToHex(h, saturation, 0.76), hslToHex(h, saturation, 0.34),
+        hslToHex(h, saturation * 0.3, 0.88), hslToHex(h, saturation * 0.35, 0.85),
+        hslToHex(h, saturation * 0.25, 0.97), hslToHex(h, saturation * 0.2, 0.13),
+        hslToHex(h, saturation * 0.2, 0.18), hslToHex(h, saturation * 0.2, 0.24),
+        hslToHex(h, saturation * 0.25, 0.78)];
+    names.forEach((name, index) => root.style.setProperty(name, values[index]));
+}
+
+function applyGlassColors(cfg, dark) {
+    const root = document.documentElement;
+    const names = [
+        "--swr-glass-accent", "--swr-glass-accent-2", "--swr-glass-deep",
+        "--swr-glass-grad-1", "--swr-glass-grad-2", "--swr-glass-control",
+        "--swr-glass-bg", "--swr-glass-b1", "--swr-glass-b2", "--swr-glass-b3", "--swr-glass-b4"
+    ];
+    if (!cfg || cfg.skin !== "glass") {
+        names.forEach((name) => root.style.removeProperty(name));
+        return;
+    }
+    const key = cfg.glassSkin || "indigo";
+    if (key === "rainbow") {
+        const values = dark
+            ? ["#beb3f2", "#e8a4c8", "#2f2454", "#b06cb3", "#4f9ad4", "#e8e2fa", "#10101a", "#b04675", "#2c7ba8", "#a87b39", "#6e54b3"]
+            : ["#7160cc", "#c96ba0", "#433178", "#c76ea6", "#6197d6", "#433178", "#f7f5fc", "#f29cb6", "#87c7f0", "#f5cf87", "#b8a3f0"];
+        names.forEach((name, index) => root.style.setProperty(name, values[index]));
+        return;
+    }
+    let hex = "#4b55c8";
+    if (key === SYSTEM_SKIN_KEY) {
+        hex = resolveThemeVar("--swr-accent") || "#4b55c8";
+    } else {
+        const selected = allSkinsOf(cfg).find((s) => s.key === key);
+        if (selected && selected.color) hex = selected.color;
+    }
+    const hsl = hexToHsl(hex) || { h: 234, s: 0.54, l: 0.54 };
+    const h = hsl.h;
+    const isNeutral = hsl.s < 0.08;
+    const sat = isNeutral ? 0.14 : Math.min(0.72, Math.max(0.32, hsl.s * 0.92));
+    const hUse = isNeutral ? 224 : h;
+    const accent = isNeutral ? (dark ? "#9aa4bd" : "#33394a") : hslToHex(hUse, sat, dark ? 0.66 : 0.48);
+    const accent2 = isNeutral ? (dark ? "#b9c2d8" : "#67708a") : hslToHex((hUse + 8) % 360, sat * 0.9, dark ? 0.76 : 0.65);
+    const deep = isNeutral ? "#1f2433" : hslToHex(hUse, Math.min(0.76, sat * 1.05), 0.30);
+    const grad1 = isNeutral ? "#3a4154" : hslToHex(hUse, sat, 0.52);
+    const grad2 = isNeutral ? "#6b748e" : hslToHex((hUse + 10) % 360, sat * 0.88, 0.68);
+    const control = dark ? hslToHex(hUse, Math.min(0.75, sat * 0.85), 0.84) : deep;
+    const bg = dark
+        ? hslToHex(hUse, isNeutral ? 0.16 : Math.min(0.36, sat * 0.48), 0.085)
+        : hslToHex(hUse, isNeutral ? 0.12 : Math.min(0.32, sat * 0.42), 0.955);
+    const b1 = hslToHex(hUse, isNeutral ? 0.18 : Math.min(0.64, sat * 0.88), dark ? 0.44 : 0.66);
+    const b2 = hslToHex((hUse + 16) % 360, isNeutral ? 0.15 : Math.min(0.56, sat * 0.74), dark ? 0.38 : 0.80);
+    const b3 = hslToHex((hUse + 150) % 360, isNeutral ? 0.14 : Math.min(0.36, sat * 0.46), dark ? 0.34 : 0.86);
+    const b4 = hslToHex((hUse + 346) % 360, isNeutral ? 0.16 : Math.min(0.58, sat * 0.80), dark ? 0.42 : 0.82);
+    const values = [accent, accent2, deep, grad1, grad2, control, bg, b1, b2, b3, b4];
+    names.forEach((name, index) => root.style.setProperty(name, values[index]));
+}
+
 function applyThemeToDoc(cfg) {
     const root = document.documentElement;
     const mode = (cfg && cfg.themeMode) || "light";
@@ -505,23 +577,58 @@ function applyThemeToDoc(cfg) {
     if (dark) root.setAttribute("data-swr-dark", "1");
     else root.removeAttribute("data-swr-dark");
     const skin = (cfg && cfg.skin) || "indigo";
-    if (skin === SYSTEM_SKIN_KEY) {
-        root.setAttribute("data-swr-skin", SYSTEM_SKIN_KEY);
-        applySystemSkinVars(dark);
-        return;
-    }
     root.setAttribute("data-swr-skin", skin);
-    const custom = ((cfg && cfg.customSkins) || []).find((x) => x && x.key === skin);
-    applySkinVars(custom ? { color: custom.color, custom: true } : null, dark);
+    const isRainbow = skin === "rainbow"
+        || (skin === "glass" && cfg && cfg.glassSkin === "rainbow")
+        || (skin === "skyroom" && cfg && cfg.editorialSkin === "rainbow");
+    if (isRainbow) root.setAttribute("data-swr-rainbow", "1");
+    else root.removeAttribute("data-swr-rainbow");
+    if (skin === SYSTEM_SKIN_KEY || (skin === "glass" && cfg && cfg.glassSkin === SYSTEM_SKIN_KEY)) {
+        applySystemSkinVars(dark);
+    } else {
+        const custom = ((cfg && cfg.customSkins) || []).find((x) => x && x.key === skin);
+        applySkinVars(custom ? { color: custom.color, custom: true } : null, dark);
+    }
+    applyEditorialColors(cfg);
+    applyGlassColors(cfg, dark);
+    for (const [background, foreground] of [
+        ["--swr-accent", "--swr-on-solid-accent"],
+        ["--swr-accent-2", "--swr-on-solid-accent-hover"]
+    ]) {
+        const hex = resolveThemeVar(background) || "#4b55c8";
+        const [r, g, b] = hex.slice(1).match(/../g).map((part) => {
+            const channel = parseInt(part, 16) / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const whiteContrast = 1.05 / (luminance + 0.05);
+        const blackContrast = (luminance + 0.05) / 0.05;
+        root.style.setProperty(foreground, whiteContrast >= blackContrast ? "#fff" : "#000");
+    }
 }
 
 function skinsHTML(cfg) {
-    const cur = (cfg && cfg.skin) || "indigo";
-    return allSkinsOf(cfg).map((s) => `<span class="swr-skin-item">
-    <button type="button" class="swr-skin${cur === s.key ? " is-on" : ""}" data-act="set-skin" data-skin="${esc(s.key)}" title="${esc(s.name)} ${esc(s.color)}"><i style="background:${esc(s.color)}"></i><span>${esc(s.name)}</span></button>
+    const editorial = cfg && cfg.skin === "skyroom";
+    const glass = cfg && cfg.skin === "glass";
+    const cur = editorial ? (cfg.editorialSkin || "skyroom") : (glass ? (cfg.glassSkin || "indigo") : ((cfg && cfg.skin) || "indigo"));
+    const skins = allSkinsOf(cfg).filter((s) => s.key !== "skyroom" && s.key !== "glass");
+    if (editorial) skins.unshift({ key: "skyroom", name: "芥末黄", color: "#E3A617" });
+    return skins.map((s) => `<span class="swr-skin-item">
+    <button type="button" class="swr-skin${cur === s.key ? " is-on" : ""}" data-act="set-skin" data-skin="${esc(s.key)}" aria-pressed="${cur === s.key}" title="${esc(s.name)} ${esc(s.color)}"><i style="background:${esc(s.swatch || s.color)}"></i><span>${esc(s.name)}</span></button>
     ${s.custom ? `<button type="button" class="swr-skin__edit" data-act="skin-rename" data-skin="${esc(s.key)}" title="重命名「${esc(s.name)}」">${ico("edit")}</button>` : ""}
     ${isLockedSkin(s.key) ? "" : `<button type="button" class="swr-skin__del" data-act="skin-del" data-skin="${esc(s.key)}" title="删除「${esc(s.name)}」">${ico("close")}</button>`}
 </span>`).join("") + `<button type="button" class="swr-skin-add" data-act="skin-add" title="自定义一种主题色">＋ 自定义</button>`;
+}
+
+/* 整体风格：经典仪表盘 / 编辑风 / 光影玻璃风（完整视觉风格，独立于主题色） */
+function styleHTML(cfg) {
+    const cur = (cfg && cfg.skin) || "indigo";
+    const isSky = cur === "skyroom";
+    const isGlass = cur === "glass";
+    const chip = (key, name, dot, on) => `<button type="button" class="swr-skin${on ? " is-on" : ""}" data-act="set-style" data-style="${key}" title="${name}"><i style="background:${dot}"></i><span>${name}</span></button>`;
+    return chip("classic", "经典", "#4b55c8", !isSky && !isGlass)
+        + chip("skyroom", "编辑风", "#E3A617", isSky)
+        + chip("glass", "光影玻璃风", "#6c77d9", isGlass);
 }
 
 /* ------------------------------------------------------------------ *
@@ -532,6 +639,8 @@ function defaultConfig() {
     return {
         version: 1,
         skin: "indigo",
+        editorialSkin: "skyroom",
+        glassSkin: "indigo",
         themeMode: "light",
         customSkins: [],
         hiddenSkins: [],
@@ -571,6 +680,16 @@ function normalizeConfig(raw) {
     c.themeMode = ["light", "dark", "auto"].includes(c.themeMode) ? c.themeMode : "light";
     c.customSkins = Array.isArray(c.customSkins) ? c.customSkins.filter((x) => x && x.key && /^#[0-9a-fA-F]{6}$/.test(x.color || "")).map((x) => ({ key: String(x.key), name: String(x.name || "自定义").slice(0, 12), color: x.color.toLowerCase() })) : [];
     c.hiddenSkins = Array.isArray(c.hiddenSkins) ? c.hiddenSkins.filter((k) => typeof k === "string" && !isFixedSkin(k)) : [];
+    if (c.editorialSkin !== SYSTEM_SKIN_KEY && c.editorialSkin !== "skyroom"
+        && !c.customSkins.some((s) => s.key === c.editorialSkin)
+        && !SKINS.some((s) => s.key === c.editorialSkin && !c.hiddenSkins.includes(s.key))) {
+        c.editorialSkin = "skyroom";
+    }
+    if (c.glassSkin !== SYSTEM_SKIN_KEY
+        && !c.customSkins.some((s) => s.key === c.glassSkin)
+        && !SKINS.some((s) => s.key === c.glassSkin && s.key !== "skyroom" && s.key !== "glass" && !c.hiddenSkins.includes(s.key))) {
+        c.glassSkin = "indigo";
+    }
     c.sort = SORT_OPTS.some((s) => s.key === c.sort) ? c.sort : "recent";
     c.dailyGoal = clamp(Math.round(Number(c.dailyGoal) || 30), 5, 480);
     c.font = FONT_OPTS.some((f) => f.key === c.font) ? c.font : "song";
@@ -892,7 +1011,7 @@ async function parseEpub(arrayBuffer) {
     const tocAll = [];
     chapters.forEach((c, i) => {
         const list = tocByCh.get(i);
-        if (list && list.length) list.forEach((t) => tocAll.push(t));
+        if (list && list.length) tocAll.push(list[0]);
         else tocAll.push({ t: c.title, l: 0, c: i, a: "" });
     });
 
@@ -1289,13 +1408,16 @@ async function apiPutFile(path, blob, name) {
 }
 
 async function apiRemoveFile(path) {
-    try {
-        await fetch("/api/file/removeFile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ path })
-        });
-    } catch (e) { /* ignore */ }
+    const res = await fetch("/api/file/removeFile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path })
+    });
+    const result = await res.json().catch(() => null);
+    if (result && result.code === 404) return;
+    if (!res.ok || !result || result.code !== 0) {
+        throw new Error((result && result.msg) || "文件删除失败");
+    }
 }
 
 async function apiGetFileBlob(path) {
@@ -1323,16 +1445,8 @@ async function apiListNotebooks() {
 
 async function apiCreateDocWithMd(notebook, path, markdown) {
     const r = await fetchSyncPost("/api/filetree/createDocWithMd", { notebook, path, markdown });
-    if (r && r.code === 0) return r.data;
+    if (r && r.code === 0 && typeof r.data === "string" && r.data) return r.data;
     throw new Error((r && r.msg) || "创建思源笔记失败");
-}
-
-async function apiGetIDsByHPath(notebook, path) {
-    try {
-        const r = await fetchSyncPost("/api/filetree/getIDsByHPath", { notebook, path });
-        if (r && r.code === 0 && Array.isArray(r.data)) return r.data;
-    } catch (e) { /* ignore */ }
-    return [];
 }
 
 async function apiAppendBlock(parentID, markdown) {
@@ -1343,10 +1457,15 @@ async function apiAppendBlock(parentID, markdown) {
 
 async function apiBlockExists(id) {
     if (!id) return false;
-    try {
-        const r = await fetchSyncPost("/api/block/getBlockInfo", { id });
-        return !!(r && r.code === 0 && r.data && r.data.rootID);
-    } catch (e) { return false; }
+    let r;
+    for (const delay of [0, 150, 500]) {
+        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        r = await fetchSyncPost("/api/block/getBlockInfo", { id });
+        if (!r || r.code !== 3) break;
+    }
+    if (r && (r.code === -1 || r.code === 404)) return false;
+    if (!r || r.code !== 0) throw new Error((r && r.msg) || "无法检查已绑定的思源文档");
+    return !!(r.data && r.data.rootID === id);
 }
 
 async function apiSearchSiyuanBlocks(query) {
@@ -1427,6 +1546,7 @@ function normalizeBooks(raw) {
         })) : [];
         const pr = (b.progress && typeof b.progress === "object") ? b.progress : {};
         const chapterCount = Math.max(1, parseInt(b.chapterCount, 10) || chapters.length || 1);
+        const progressIndex = Math.max(0, parseInt(pr.c, 10) || 0);
         const book = {
             id: String(b.id),
             title: String(b.title || "未命名书籍").slice(0, 200),
@@ -1435,6 +1555,7 @@ function normalizeBooks(raw) {
             file: String(b.file),
             size: Number(b.size) || 0,
             cover: b.cover ? String(b.cover) : "",
+            srcCover: nativeCoverPath(b),
             coverPalette: (b.coverPalette !== undefined && b.coverPalette !== null && b.coverPalette !== "" && Number.isInteger(Number(b.coverPalette)) && Number(b.coverPalette) >= 0 && Number(b.coverPalette) < COVER_PALETTES.length) ? Number(b.coverPalette) : -1,
             addedAt: Number(b.addedAt) || Date.now(),
             updatedAt: Number(b.updatedAt) || Number(b.addedAt) || Date.now(),
@@ -1445,21 +1566,31 @@ function normalizeBooks(raw) {
             lang: String(b.lang || ""),
             desc: String(b.desc || ""),
             category: String(b.category || "").trim().slice(0, 24),
-            series: String(b.series || "").trim().slice(0, 24),
+            series: String(b.series || "").trim().slice(0, 60),
             rating: clamp(parseInt(b.rating, 10) || 0, 0, 5),
-            review: String(b.review || "").slice(0, 1200),
+            review: String(b.review || "").slice(0, 4000),
             noteDocId: String(b.noteDocId || ""),
             syncedMarkIds: Array.isArray(b.syncedMarkIds) ? b.syncedMarkIds.map((x) => String(x)).filter(Boolean) : [],
+            syncedMarkVersions: Object.fromEntries(Object.entries(b.syncedMarkVersions || {})
+                .filter(([, version]) => Number.isFinite(version))),
             chapters,
             chapterCount,
             progress: {
-                c: clamp(parseInt(pr.c, 10) || 0, 0, Math.max(0, chapterCount - 1)),
+                // PDF 页码在打开文件后按实际页数校验。
+                c: b.format === "pdf" ? progressIndex : Math.min(progressIndex, chapterCount - 1),
                 f: clamp(Number(pr.f) || 0, 0, 1),
                 p: clamp(Number(pr.p) || 0, 0, 100)
             }
         };
         if (book.status === "reading" && book.progress.p >= 99.5) book.status = "finished";
         books.push(book);
+    });
+    const bindingCounts = new Map();
+    books.forEach((book) => {
+        if (book.noteDocId) bindingCounts.set(book.noteDocId, (bindingCounts.get(book.noteDocId) || 0) + 1);
+    });
+    books.forEach((book) => {
+        if (bindingCounts.get(book.noteDocId) > 1) bindBookNotes(book, "", []);
     });
     return { books };
 }
@@ -1530,10 +1661,9 @@ function weekDays(stats) {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const wd = (today.getDay() + 6) % 7; // 周一 = 0
-    const mon = new Date(today.getTime() - wd * 86400000);
     const out = [];
     for (let i = 0; i < 7; i++) {
-        const d = new Date(mon.getTime() + i * 86400000);
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - wd + i);
         const key = fmtDateKey(d);
         out.push({
             key,
@@ -1546,6 +1676,16 @@ function weekDays(stats) {
 }
 
 /* ---------------- 封面 ---------------- */
+
+function nativeCoverPath(book) {
+    if (book.format !== "epub") return "";
+    if (book.srcCover) return String(book.srcCover);
+    const cover = String(book.cover || "");
+    const prefix = COVER_DIR + "/" + book.id;
+    if (!cover.startsWith(prefix)) return "";
+    // 旧版自带封面是书籍 ID 或 ID_native，自定义封面另有时间戳。
+    return /^(?:_native)?\.[a-z0-9]+$/i.test(cover.slice(prefix.length)) ? cover : "";
+}
 
 function coverUrl(book) {
     if (!book || !book.cover) return "";
@@ -1560,9 +1700,10 @@ function generatedCoverHTML(book) {
         : (hashStr((book && book.title ? book.title : "") + "|" + (book && book.author ? book.author : "")) % COVER_PALETTES.length);
     const pal = COVER_PALETTES[idx];
     const fmt = BOOK_FORMAT_LABEL[book.format] || "BOOK";
-    return `<span class="swr-cover" style="--cov-a:${pal[0]};--cov-b:${pal[1]}">
-        <span class="swr-cover__kicker">SWC · ${esc(fmt)}</span>
-        <span class="swr-cover__title">${esc(book.title)}</span>
+    const paled = book && Number.isInteger(book.coverPalette) && book.coverPalette >= 0 && book.coverPalette < COVER_PALETTES.length;
+    return `<span class="swr-cover${paled ? " swr-cover--paled" : ""}" style="--cov-a:${pal[0]};--cov-b:${pal[1]}">
+        <span class="swr-cover__kicker"><span class="swr-cover__imprint">SWC · </span>${esc(fmt)}</span>
+        <span class="swr-cover__title" title="${esc(book.title)}">${esc(book.title)}</span>
         <span class="swr-cover__author">${esc(book.author || "未知作者")}</span>
     </span>`;
 }
@@ -1581,7 +1722,7 @@ function coverInnerHTML(book) {
 
 function splitMdChapters(md) {
     const text = String(md || "");
-    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const lines = text.split(/\r\n?|\n/);
     const hs = [];
     let inCode = false;
     lines.forEach((ln, i) => {
@@ -1597,9 +1738,10 @@ function splitMdChapters(md) {
     const byLevel2 = h1s.length === 1 && h2n >= 2;
     const picked = hs.filter((h) => h.level === (byLevel2 ? 2 : useLevel));
     if (!picked.length) return [{ title: "正文", start: 0, end: text.length }];
-    const starts = [];
-    let pos = 0;
-    lines.forEach((ln) => { starts.push(pos); pos += ln.length + 1; });
+    const starts = [0];
+    for (const newline of text.matchAll(/\r\n?|\n/g)) {
+        starts.push(newline.index + newline[0].length);
+    }
     const out = [];
     if (byLevel2) {
         out.push({ title: (h1s[0].title || "正文").slice(0, 60), start: 0, end: picked.length > 1 ? starts[picked[1].line] : text.length });
@@ -1624,6 +1766,8 @@ function splitMdChapters(md) {
     });
     return out;
 }
+
+const booksBeingDeleted = new WeakSet();
 
 class ReaderApp {
     constructor(plugin, el) {
@@ -1672,17 +1816,17 @@ class ReaderApp {
 
     destroy() {
         this._unbindAll();
-        clearTimeout(this._tStats);
-        clearTimeout(this._tCfg);
-        clearTimeout(this._tBooks);
-        clearTimeout(this._tMarks);
-        clearTimeout(this._tBmk);
         clearTimeout(this._tNoteFlash);
         clearTimeout(this._tXSearch);
         if (this.readerView) { this.readerView.destroy(); this.readerView = null; }
-        // 离开页签时把攒着的阅读时长落盘
+        // 阅读视图销毁时也会提交最新进度，先汇总再立即保存。
+        if (this._tCfg !== null) this.saveConfig(0);
+        if (this._tBooks !== null) this.saveBooksNow();
+        if (this._tMarks !== null) this.saveMarksNow();
+        if (this._tBmk !== null) this.saveBookmarksNow();
         clearTimeout(this._tStats);
-        this.plugin.saveData(STATS_FILE, this.stats).catch(() => {});
+        this._tStats = null;
+        this.plugin.saveStatsNow();
         this.root = null;
     }
 
@@ -1692,6 +1836,14 @@ class ReaderApp {
             this._binds.push([target, type, fn, opts || false]);
         };
         on(this.root, "click", (e) => this.onClick(e));
+        on(this.root, "mouseover", (e) => {
+            const t = e.target.closest && e.target.closest(".swr-book__title");
+            if (!t) return;
+            const span = t.querySelector("span");
+            if (!span) return;
+            const shift = t.clientWidth - span.scrollWidth;
+            span.style.setProperty("--swr-shift", shift < 0 ? shift + "px" : "0px");
+        });
         on(this.root, "input", (e) => this.onInput(e));
         on(this.root, "change", (e) => this.onChange(e));
         on(this.root, "contextmenu", (e) => this.onContextMenu(e));
@@ -1745,7 +1897,10 @@ class ReaderApp {
         root.dataset.page = this.view;
         root.dataset.paper = this.config.paper;
         applyReaderVars(this.config);
-        root.innerHTML = `<div class="swr-page">
+        const glassAmbient = this.config.skin === "glass"
+            ? `<div class="swr-glass-ambient" aria-hidden="true"><div class="swr-gb swr-gb--1"></div><div class="swr-gb swr-gb--2"></div><div class="swr-gb swr-gb--3"></div><div class="swr-gb swr-gb--4"></div><div class="swr-gb-plane"></div><div class="swr-gb-grain"></div></div><svg class="swr-glass-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs><linearGradient id="swr-molten-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop class="swr-mrim-s1" offset="0%"/><stop class="swr-mrim-s2" offset="28%"/><stop class="swr-mrim-s3" offset="56%"/><stop class="swr-mrim-s4" offset="82%"/><stop class="swr-mrim-s1" offset="100%"/></linearGradient><linearGradient id="swr-molten-glow-grad" x1="15%" y1="0%" x2="85%" y2="100%"><stop class="swr-mglow-s1" offset="0%"/><stop class="swr-mglow-s2" offset="50%"/><stop class="swr-mglow-s3" offset="100%"/></linearGradient></defs></svg>`
+            : "";
+        root.innerHTML = `${glassAmbient}<div class="swr-page">
             <div class="swr-canvas">
                 ${topbarHTML(this)}
                 <section class="swr-panel">
@@ -1856,7 +2011,10 @@ class ReaderApp {
 
     saveConfig(delay) {
         clearTimeout(this._tCfg);
-        const doSave = () => { this.plugin.saveConfigNow(); };
+        const doSave = () => {
+            this._tCfg = null;
+            return this.plugin.saveConfigNow();
+        };
         if (delay === 0) doSave();
         else this._tCfg = setTimeout(doSave, delay || 250);
     }
@@ -1866,22 +2024,25 @@ class ReaderApp {
     }
     saveBooksNow() {
         clearTimeout(this._tBooks);
+        this._tBooks = null;
         return this.plugin.saveBooksNow();
     }
     saveMarks() {
         clearTimeout(this._tMarks);
-        this._tMarks = setTimeout(() => { this.plugin.saveMarksNow(); }, 120);
+        this._tMarks = setTimeout(() => { this.saveMarksNow(); }, 120);
     }
     saveMarksNow() {
         clearTimeout(this._tMarks);
+        this._tMarks = null;
         return this.plugin.saveMarksNow();
     }
     saveBookmarks() {
         clearTimeout(this._tBmk);
-        this._tBmk = setTimeout(() => { this.plugin.saveBookmarksNow(); }, 120);
+        this._tBmk = setTimeout(() => { this.saveBookmarksNow(); }, 120);
     }
     saveBookmarksNow() {
         clearTimeout(this._tBmk);
+        this._tBmk = null;
         return this.plugin.saveBookmarksNow();
     }
     saveStats() {
@@ -1892,6 +2053,7 @@ class ReaderApp {
     /* ---------------- 配置变更 ---------------- */
 
     updateConfig(patch, opts) {
+        const prevGlass = this.config && this.config.skin === "glass";
         Object.assign(this.config, patch || {});
         this.plugin.config = normalizeConfig(this.config);
         applyThemeToDoc(this.config);
@@ -1900,6 +2062,7 @@ class ReaderApp {
         this.saveConfig(0);
         if (opts && opts.rerender === false) return;
         if (this.readerView) this.readerView.onConfigChange();
+        else if (prevGlass !== (this.config.skin === "glass")) this.render();
         else if (this.view === "settings" || this.view === "notes") this.renderBody();
         else { this.refreshShelfBody(); this.refreshNav(); }
     }
@@ -2164,6 +2327,9 @@ class ReaderApp {
             case "set-skin":
                 this.pickSkin(el.dataset.skin);
                 break;
+            case "set-style":
+                this.pickStyle(el.dataset.style);
+                break;
             case "skin-add":
                 this.addSkinFlow();
                 break;
@@ -2425,6 +2591,7 @@ class ReaderApp {
                 await apiPutFile(cpath, new Blob([ep.cover], { type: mimeByPath("x." + cext) }), id + "." + cext);
                 meta.cover = cpath;
                 meta.coverExt = cext;
+                meta.srcCover = cpath; /* 原生封面：清除/换色时永不删除，可随时恢复 */
             }
             cacheObj = { epub: ep };
         } else if (fmt === "txt") {
@@ -2459,6 +2626,7 @@ class ReaderApp {
             file: filePath,
             size: file.size,
             cover: meta.cover || "",
+            srcCover: meta.srcCover || "",
             addedAt: now,
             updatedAt: now,
             lastReadAt: 0,
@@ -2538,18 +2706,42 @@ class ReaderApp {
     async updateBookMeta(book, patch) {
         if (!book || !patch) return;
         const oldCover = book.cover || "";
+        const nativeCover = nativeCoverPath(book);
+        if (nativeCover) book.srcCover = nativeCover;
         if (patch.coverAction === "set" && patch.coverBlob) {
             const ext = patch.coverExt || "jpg";
             const fileName = book.id + "_" + Date.now().toString(36) + "." + ext;
             const newPath = COVER_DIR + "/" + fileName;
             await apiPutFile(newPath, patch.coverBlob, fileName);
             book.cover = newPath;
-            if (oldCover && oldCover !== newPath) {
+            if (oldCover && oldCover !== newPath && oldCover !== nativeCover) {
                 try { await apiRemoveFile(oldCover); } catch (e) { /* ignore */ }
             }
         } else if (patch.coverAction === "clear") {
+            /* 恢复默认 = 回到原生封面（EPUB 自带）；文件不在时重新从 EPUB 提取一次；原生文件永不删除 */
+            let native = nativeCover;
+            if (native) {
+                try { await apiGetFileBlob(native); } catch (e) { native = ""; }
+            }
+            if (!native && book.format === "epub" && book.file) {
+                const cached = this.parseCache.get(book.id);
+                const ep = (cached && cached.epub) || await parseEpub(await fetchBookBuffer(book));
+                if (ep.cover && ep.cover.length) {
+                    const cext = ep.coverExt || "jpg";
+                    const cpath = COVER_DIR + "/" + book.id + "_native." + cext;
+                    await apiPutFile(cpath, new Blob([ep.cover], { type: mimeByPath("x." + cext) }), book.id + "_native." + cext);
+                    native = cpath;
+                }
+            }
+            book.srcCover = native;
+            book.cover = native;
+            if (oldCover && oldCover !== native) {
+                try { await apiRemoveFile(oldCover); } catch (e) { /* ignore */ }
+            }
+        } else if (patch.coverAction === "generate") {
+            /* 选默认封面色：使用自动生成封面；只清除自定义封面，原生文件保留 */
             book.cover = "";
-            if (oldCover) {
+            if (oldCover && oldCover !== nativeCover) {
                 try { await apiRemoveFile(oldCover); } catch (e) { /* ignore */ }
             }
         }
@@ -2691,27 +2883,22 @@ class ReaderApp {
     async batchDeleteBooks() {
         const picked = this.selectedBatchBooks();
         if (!picked.length) { swrToast("请先勾选书籍", "error"); return; }
-        const ok = await swrConfirm({
+        const ok = await confirmDialog(this, {
             title: `删除选中的 ${picked.length} 本书？`,
-            desc: "书架记录、对应原文件和这些书的划线笔记都会一起移除，此操作无法撤销。",
-            confirmText: "确认删除",
+            message: "书架记录、对应原文件、划线笔记和书签都会一起移除，此操作无法撤销。",
+            okText: "确认删除",
             danger: true
         });
         if (!ok) return;
-        const ids = new Set(picked.map((b) => b.id));
-        for (const b of picked) {
-            try { if (b.file) await apiRemoveFile(b.file); } catch (e) { /* ignore */ }
-            try { if (b.cover) await apiRemoveFile(b.cover); } catch (e) { /* ignore */ }
-            this.parseCache.delete(b.id);
-        }
-        this.plugin.books = this.books.filter((b) => !ids.has(b.id));
-        this.plugin.marks = this.marks.filter((m) => !ids.has(m.bookId));
-        this.plugin.bookmarks = this.bookmarks.filter((m) => !ids.has(m.bookId));
-        this.batchIds.clear();
-        this.batchMode = false;
-        await Promise.all([this.saveBooksNow(), this.saveMarksNow(), this.saveBookmarksNow()]);
+        const { removed, failed } = await this.removeBooks(picked);
+        for (const id of removed) this.batchIds.delete(id);
+        if (!this.batchIds.size) this.batchMode = false;
         this.renderBody();
-        swrToast(`已删除 ${picked.length} 本书`);
+        if (failed.length) {
+            swrToast(`已删除 ${removed.size} 本，${failed.length} 本未删除：${failed[0]}`, "error", 4200);
+        } else if (removed.size) {
+            swrToast(`已删除 ${removed.size} 本书`);
+        }
     }
 
     scheduleCrossBookTextSearch() {
@@ -2838,22 +3025,53 @@ class ReaderApp {
             danger: true
         });
         if (!sure) return;
-        const i = this.books.indexOf(book);
-        if (i >= 0) this.books.splice(i, 1);
-        for (let k = this.marks.length - 1; k >= 0; k--) if (this.marks[k].bookId === book.id) this.marks.splice(k, 1);
-        for (let k = this.bookmarks.length - 1; k >= 0; k--) if (this.bookmarks[k].bookId === book.id) this.bookmarks.splice(k, 1);
-        this.parseCache.delete(book.id);
-        await this.saveBooksNow();
-        await this.saveMarksNow();
-        await this.saveBookmarksNow();
-        try { await apiRemoveFile(book.file); } catch (e) { /* ignore */ }
-        if (book.cover) { try { await apiRemoveFile(book.cover); } catch (e) { /* ignore */ } }
-        if (this.config.ui.noteFilter === book.id) {
-            this.updateConfig({ ui: Object.assign({}, this.config.ui, { noteFilter: "all" }) });
-        } else {
-            this.renderBody();
+        const { removed, failed } = await this.removeBooks([book]);
+        this.renderBody();
+        if (failed.length) swrToast(`删除失败：${failed[0]}`, "error", 4200);
+        else if (removed.size) swrToast(`已删除《${book.title}》`);
+    }
+
+    async removeBooks(books) {
+        const removed = new Set();
+        const failed = [];
+        let coversChanged = false;
+        for (const book of books) {
+            if (this.getBook(book.id) !== book) continue;
+            if (booksBeingDeleted.has(book)) {
+                failed.push(`《${book.title}》正在删除`);
+                continue;
+            }
+            booksBeingDeleted.add(book);
+            try {
+                // 原文件最后删除，封面清理失败时仍可继续阅读。
+                const covers = new Set([book.cover, nativeCoverPath(book)].filter(Boolean));
+                for (const path of covers) {
+                    await apiRemoveFile(path);
+                    if (book.cover === path) book.cover = "";
+                    if (book.srcCover === path) book.srcCover = "";
+                    coversChanged = true;
+                }
+                if (book.file) await apiRemoveFile(book.file);
+                removed.add(book.id);
+                this.plugin.books = this.books.filter((b) => b.id !== book.id);
+                this.plugin.marks = this.marks.filter((m) => m.bookId !== book.id);
+                this.plugin.bookmarks = this.bookmarks.filter((m) => m.bookId !== book.id);
+                this.parseCache.delete(book.id);
+            } catch (e) {
+                failed.push(`《${book.title}》：${(e && e.message) || e}`);
+            } finally {
+                booksBeingDeleted.delete(book);
+            }
         }
-        swrToast(`已删除《${book.title}》`);
+        if (removed.size) {
+            await Promise.all([this.saveBooksNow(), this.saveMarksNow(), this.saveBookmarksNow()]);
+            if (this.config.ui && removed.has(this.config.ui.noteFilter)) {
+                this.updateConfig({ ui: Object.assign({}, this.config.ui, { noteFilter: "all" }) }, { rerender: false });
+            }
+        } else if (coversChanged) {
+            await this.saveBooksNow();
+        }
+        return { removed, failed };
     }
 
     /* ---------------- 划线 ---------------- */
@@ -2890,7 +3108,31 @@ class ReaderApp {
     /* ---------------- 皮肤 ---------------- */
 
     pickSkin(key) {
-        this.updateConfig({ skin: key });
+        if (this.config.skin === "skyroom") {
+            this.updateConfig({ editorialSkin: key });
+            return;
+        }
+        if (this.config.skin === "glass") {
+            this.updateConfig({ glassSkin: key });
+            return;
+        }
+        if (key === "skyroom" || key === "glass") { this.updateConfig({ skin: key }); return; }
+        this.updateConfig({ skin: key, classicSkin: key });
+    }
+
+    pickStyle(style) {
+        const cur = this.config && this.config.skin;
+        const saveClassic = cur && cur !== "skyroom" && cur !== "glass" ? { classicSkin: cur } : {};
+        if (style === "skyroom") {
+            if (cur !== "skyroom") this.updateConfig(Object.assign({ skin: "skyroom" }, saveClassic));
+            return;
+        }
+        if (style === "glass") {
+            if (cur !== "glass") this.updateConfig(Object.assign({ skin: "glass" }, saveClassic));
+            return;
+        }
+        const last = this.config && this.config.classicSkin;
+        this.updateConfig({ skin: last && last !== "skyroom" && last !== "glass" ? last : "indigo" });
     }
 
     async addSkinFlow() {
@@ -2905,9 +3147,12 @@ class ReaderApp {
         if (!res) return;
         const name = String(res.name || "").trim().slice(0, 12) || "自定义";
         const color = /^#[0-9a-fA-F]{6}$/.test(res.color || "") ? res.color.toLowerCase() : "#4b55c8";
-        const key = "c" + uid("").slice(1, 7);
+        const key = uid("c");
         const customSkins = (this.config.customSkins || []).concat([{ key, name, color }]);
-        this.updateConfig({ customSkins, skin: key });
+        const choice = this.config.skin === "skyroom"
+            ? { editorialSkin: key }
+            : (this.config.skin === "glass" ? { glassSkin: key } : { skin: key, classicSkin: key });
+        this.updateConfig({ customSkins, ...choice });
         swrToast(`已添加主题色「${name}」`);
     }
 
@@ -2944,6 +3189,9 @@ class ReaderApp {
         if (custom) patch.customSkins = this.config.customSkins.filter((x) => x.key !== key);
         else patch.hiddenSkins = Array.from(new Set((this.config.hiddenSkins || []).concat([key])));
         if (this.config.skin === key) patch.skin = "indigo";
+        if (this.config.classicSkin === key) patch.classicSkin = "indigo";
+        if (this.config.editorialSkin === key) patch.editorialSkin = "skyroom";
+        if (this.config.glassSkin === key) patch.glassSkin = "indigo";
         this.updateConfig(patch);
     }
 
@@ -3148,7 +3396,13 @@ function navSegHTML(app) {
 
 function topbarHTML(app) {
     return `<div class="swr-topbar">
-        <span class="swr-wordmark" title="书房 · 电子书阅读器">
+        ${app.config.skin === "glass" ? `<span class="swr-brand--glass" title="书房 · 光影玻璃风">
+            <span class="swr-brand__gem">${ico("bookOpen")}</span>
+            <span class="swr-brand__text">
+                <span class="swr-brand__zh">${esc(PLUGIN_TITLE || "书房")}</span>
+                <span class="swr-brand__en">ATELIER</span>
+            </span>
+        </span>` : `<span class="swr-wordmark" title="书房 · 电子书阅读器">
             <span class="swr-wordmark__text">${esc(PLUGIN_TITLE || "书房")}</span>
             <svg class="swr-wordmark__book" viewBox="2 3 52 13" fill="none" aria-hidden="true">
                 <path class="swr-book-base" d="M4 13.4 Q16 11.4 28 14.4 Q40 11.4 52 13.4"/>
@@ -3158,7 +3412,7 @@ function topbarHTML(app) {
                 <path class="swr-book-leaf swr-book-leaf--2" d="M28 13.5 C34 10.7 42 10.5 48.2 11.6 L46.6 5.6 C40.8 4.5 33.4 5.5 28 8.7 Z"/>
                 <path class="swr-book-spine" d="M28 8.7 L28 13.9"/>
             </svg>
-        </span>
+        </span>`}
         ${navSegHTML(app)}
         <div class="swr-search">
             ${ico("search")}
@@ -3206,6 +3460,27 @@ function bookCardHTML(app, b) {
     const stars = b.rating > 0 ? `<span class="swr-book__stars" title="评分 ${b.rating} 星">${"★".repeat(b.rating)}</span>` : "";
     const bar = pct > 0 && b.status !== "finished" ? `<div class="swr-book__bar"><i style="width:${clamp(pct, 0, 100)}%"></i></div>` : "";
     const chk = inBatch ? `<button type="button" class="swr-book__chk${sel ? " is-on" : ""}" data-act="batch-toggle" data-id="${esc(b.id)}" aria-label="选择此书">${sel ? ico("check") : ""}</button>` : "";
+    if (app.config.skin === "glass") {
+        const pctBadge = b.status === "finished" ? "已读" : (pct > 0 ? Math.round(pct) + "%" : "");
+        return `<article class="swr-book swr-book--glass${inBatch ? " is-batch" : ""}${sel ? " is-selected" : ""}" data-book="${esc(b.id)}">
+            ${chk}
+            <div class="swr-gal-stage">
+                <button type="button" class="swr-book__cover swr-gal-cover" data-act="${inBatch ? "batch-toggle" : "open-book"}" data-id="${esc(b.id)}" title="${esc(b.title)}">
+                    ${coverInnerHTML(b)}
+                    ${fav}
+                    ${pctBadge ? `<span class="swr-gal-pct">${esc(pctBadge)}</span>` : ""}
+                </button>
+                ${inBatch ? "" : `<button type="button" class="swr-gal-go" data-act="open-book" data-id="${esc(b.id)}" title="${esc(bookOpenLabel(b))}">${ico("chevR")}</button>
+                <button type="button" class="swr-gal-more" data-act="book-menu" data-id="${esc(b.id)}" title="更多操作">${ico("more")}</button>`}
+            </div>
+            <div class="swr-book__meta swr-gal-info" data-act="${inBatch ? "batch-toggle" : "book-detail"}" data-id="${esc(b.id)}" title="${inBatch ? "点击勾选" : "点击查看书籍详情与书评"}">
+                <div class="swr-book__title" title="${esc(b.title)}"><span>${esc(b.title)}</span></div>
+                <div class="swr-book__author">${esc(meta)}</div>
+                ${stars ? `<div class="swr-book__status">${stars}</div>` : ""}
+                ${bar}
+            </div>
+        </article>`;
+    }
     return `<article class="swr-book${inBatch ? " is-batch" : ""}${sel ? " is-selected" : ""}" data-book="${esc(b.id)}">
         ${chk}
         <button class="swr-book__cover" data-act="${inBatch ? "batch-toggle" : "open-book"}" data-id="${esc(b.id)}" title="${esc(b.title)}">
@@ -3213,7 +3488,7 @@ function bookCardHTML(app, b) {
             ${fav}
         </button>
         <div class="swr-book__meta" data-act="${inBatch ? "batch-toggle" : "book-detail"}" data-id="${esc(b.id)}" title="${inBatch ? "点击勾选" : "点击查看书籍详情与书评"}">
-            <div class="swr-book__title" title="${esc(b.title)}">${esc(b.title)}</div>
+            <div class="swr-book__title" title="${esc(b.title)}"><span>${esc(b.title)}</span></div>
             <div class="swr-book__author">${esc(meta)}</div>
             <div class="swr-book__status"><span>${esc(bookStatusText(b))}</span>${stars}</div>
             ${bar}
@@ -3265,13 +3540,86 @@ function shelfStageHTML(app, hero, sides) {
     const started = pct > 0 || hero.status === "reading";
     const kicker = started ? "继续阅读 · 本周在读" : "本周主选";
     const sub = [hero.author || "未知作者", started ? chTitle : "", started ? "已读 " + Math.round(pct) + "%" : "还没开始读"].filter(Boolean).join(" · ");
-    const sideHTML = sides.map((s) => standHTML(s, { cap: bookStatusText(s) })).join("");
     const week = weekDays(app.stats);
     const weekMin = Math.round(week.reduce((a2, d) => a2 + d.sec, 0) / 60);
     const totalFmt = fmtMinutes(app.stats.total || 0);
     const todayMin = Math.round(((app.stats.days || {})[fmtDateKey(new Date())] || 0) / 60);
     const goal = app.config.dailyGoal || 30;
     const doneCount = app.books.filter((b) => b.status === "finished").length;
+    if (app.config.skin === "glass") {
+        const heroPct = Math.round(pct);
+        const sideGlassHTML = sides.map((s) => {
+            const sp = Math.round(bookPct(s));
+            const spLbl = s.status === "finished" ? "已读" : (sp > 0 ? sp + "%" : "未读");
+            return `<div class="swr-stand swr-stand--side swr-stand--glass">
+                <div class="swr-stand__plinth">
+                    <button type="button" class="swr-stand__cover" data-act="open-book" data-id="${esc(s.id)}" title="${esc(s.title)}">
+                        <span class="swr-stand__pct">${esc(spLbl)}</span>
+                        ${coverInnerHTML(s)}
+                    </button>
+                </div>
+                <div class="swr-stand__cap" title="${esc(s.title)}">${esc(shortTitle(s.title, 11))}</div>
+            </div>`;
+        }).join("");
+        return `<section class="swr-stage swr-stage--glass">
+            <div class="swr-stage__copy">
+                <div class="swr-kicker-pill"><span class="swr-kicker-dot"></span><span>${esc(kicker)}</span></div>
+                <h2 class="swr-stage__title" title="${esc(hero.title)}">${esc(hero.title)}</h2>
+                <div class="swr-stage__sub">${esc(sub)}</div>
+                <div class="swr-liquid-prog">
+                    <div class="swr-liquid-tube"><i style="width:${clamp(pct, 0, 100)}%"></i></div>
+                    <span class="swr-liquid-pct">${heroPct}%</span>
+                </div>
+                <div class="swr-stage__actions">
+                    <button type="button" class="swr-cta-primary" data-act="open-book" data-id="${esc(hero.id)}">${ico("bookOpen")} ${started ? "继续阅读" : "开始阅读"}</button>
+                    <button type="button" class="swr-cta-ghost" data-act="book-detail" data-id="${esc(hero.id)}">书籍详情</button>
+                </div>
+                <div class="swr-metrics" data-act="reading-review" role="button" tabindex="0" title="点击查看阅读复盘、热力图与已读完书单">
+                    <div class="swr-metric"><span class="swr-metric__val">${todayMin}/${goal}m</span><span class="swr-metric__lbl">今日阅读</span></div>
+                    <div class="swr-metric-sep"></div>
+                    <div class="swr-metric"><span class="swr-metric__val">${weekMin}m</span><span class="swr-metric__lbl">本周时长</span></div>
+                    <div class="swr-metric-sep"></div>
+                    <div class="swr-metric"><span class="swr-metric__val">${esc(totalFmt.n + totalFmt.u)}</span><span class="swr-metric__lbl">累计阅读</span></div>
+                    <div class="swr-metric-sep"></div>
+                    <div class="swr-metric"><span class="swr-metric__val">${doneCount} 本</span><span class="swr-metric__lbl">已读完</span></div>
+                </div>
+            </div>
+            <div class="swr-stage__books">
+                <div class="u3d-parent">
+                    <div class="u3d-card" data-act="open-book" data-id="${esc(hero.id)}" title="点击打开《${esc(hero.title)}》">
+                        <div class="u3d-circles" aria-hidden="true">
+                            <span class="u3d-circle u3d-c1"></span>
+                            <span class="u3d-circle u3d-c2"></span>
+                            <span class="u3d-circle u3d-c3"></span>
+                            <span class="u3d-circle u3d-c4"></span>
+                            <span class="u3d-circle u3d-c5">书</span>
+                        </div>
+                        <div class="u3d-glass" aria-hidden="true"></div>
+                        <div class="u3d-content">
+                            <div class="u3d-top-row"><span class="u3d-pct-badge">${started ? "在读 · " + heroPct + "%" : "本周主选"}</span></div>
+                            <div class="u3d-book-center">
+                                <div class="u3d-mini-cover">${coverInnerHTML(hero)}</div>
+                                <div class="u3d-book-text">
+                                    <b>${esc(shortTitle(hero.title, 18))}</b>
+                                    <span>${esc(hero.author || "未知作者")}${started && chTitle ? "<br>" + esc(shortTitle(chTitle, 18)) : ""}</span>
+                                </div>
+                            </div>
+                            <div class="u3d-bottom">
+                                <div class="u3d-actions">
+                                    <button type="button" class="u3d-act-btn" data-act="book-detail" data-id="${esc(hero.id)}" title="书籍详情与书评">${ico("info")}</button>
+                                    <button type="button" class="u3d-act-btn" data-act="page" data-page="notes" title="读书笔记">${ico("note")}</button>
+                                    <button type="button" class="u3d-act-btn" data-act="book-menu" data-id="${esc(hero.id)}" title="更多操作">${ico("more")}</button>
+                                </div>
+                                <button type="button" class="u3d-go-link" data-act="open-book" data-id="${esc(hero.id)}">打开 ›</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                ${sideGlassHTML}
+            </div>
+        </section>`;
+    }
+    const sideHTML = sides.map((s) => standHTML(s, { cap: bookStatusText(s) })).join("");
     const meta = [`今日 ${todayMin}/${goal} 分钟`, `本周 ${weekMin} 分钟`, `累计 ${totalFmt.n}${totalFmt.u}`, `已读完 ${doneCount} 本`];
     return `<section class="swr-stage">
         <div class="swr-stage__copy">
@@ -3288,6 +3636,12 @@ function shelfStageHTML(app, hero, sides) {
         </div>
         <div class="swr-plank" aria-hidden="true"></div>
     </section>`;
+}
+
+function moltenLayersHTML(app) {
+    if (!app || !app.config || app.config.skin !== "glass") return "";
+    const d = "M 68,22 C 165,10 255,36 375,22 C 495,8 605,35 735,19 C 825,8 892,16 934,24 C 968,30 986,52 986,92 C 986,205 970,315 982,445 C 992,565 968,695 982,825 C 988,882 988,916 976,944 C 964,972 940,984 898,982 C 785,976 675,990 545,976 C 415,962 295,990 165,976 C 112,970 74,982 50,966 C 24,950 14,922 16,872 C 22,745 10,610 22,475 C 32,350 10,225 18,108 C 21,64 32,27 68,22 Z";
+    return `<svg class="swr-molten-shadow" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="swr-molten-shadow__fill" d="${d}"/></svg><div class="swr-molten-bg" aria-hidden="true"></div><svg class="swr-molten-rim" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="swr-molten-rim__glow" d="${d}" vector-effect="non-scaling-stroke"/><path class="swr-molten-rim__edge" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
 function shelfBodyHTML(app) {
@@ -3310,6 +3664,7 @@ function shelfBodyHTML(app) {
                 <div class="swr-plank" aria-hidden="true"></div>
             </section>
             <div class="swr-collection swr-collection--empty">
+                ${moltenLayersHTML(app)}
                 <div class="swr-collection__head">
                     <span class="swr-collection__title">书架合集</span>
                     <span class="swr-collection__sub">还没有书 · 导入后会按「继续读 / 想读 / 已读完」摆在这里</span>
@@ -3431,7 +3786,7 @@ function shelfBodyHTML(app) {
         </div>` : "";
     if (!showStage) {
         return `<div class="swr-shelfview swr-shelfview--solo${app.batchMode ? " has-batch" : ""}">
-            <section class="swr-collection">${collectionHead}${contentBlock}</section>
+            <section class="swr-collection">${moltenLayersHTML(app)}${collectionHead}${contentBlock}</section>
             ${batchBar}
         </div>`;
     }
@@ -3440,7 +3795,7 @@ function shelfBodyHTML(app) {
     const sides = stagePool.filter((b) => b.id !== hero.id).slice(0, 2);
     return `<div class="swr-shelfview${app.batchMode ? " has-batch" : ""}">
         ${shelfStageHTML(app, hero, sides)}
-        <section class="swr-collection">${collectionHead}${contentBlock}</section>
+        <section class="swr-collection">${moltenLayersHTML(app)}${collectionHead}${contentBlock}</section>
         ${batchBar}
     </div>`;
 }
@@ -3487,6 +3842,7 @@ function crossSearchBodyHTML(app, mode, q) {
             : `<div class="swr-empty swr-empty--in"><div class="swr-empty__ico">${ico("search")}</div><div class="swr-empty__title">没有找到匹配的划线或想法</div><div class="swr-empty__desc">试试换个关键词，或切换到「书名」/「正文」搜索。</div></div>`;
         return `<div class="swr-shelfview swr-shelfview--solo">
             <section class="swr-collection">
+                ${moltenLayersHTML(app)}
                 <div class="swr-collection__head">
                     <span class="swr-collection__title">跨书笔记搜索</span>
                     <span class="swr-collection__sub">共找到 <b>${hits.length}</b> 条匹配「${esc(q)}」的划线</span>
@@ -3514,6 +3870,7 @@ function crossSearchBodyHTML(app, mode, q) {
             : `<div class="swr-empty swr-empty--in"><div class="swr-empty__ico">${ico("search")}</div><div class="swr-empty__title">未在书内正文中找到「${esc(q)}」</div><div class="swr-empty__desc">支持检索书架中所有 EPUB、TXT 与 Markdown 正文内容。</div></div>`);
     return `<div class="swr-shelfview swr-shelfview--solo">
         <section class="swr-collection">
+            ${moltenLayersHTML(app)}
             <div class="swr-collection__head">
                 <span class="swr-collection__title">全书正文搜索</span>
                 <span class="swr-collection__sub">${statusText}</span>
@@ -3543,7 +3900,8 @@ function panelHeadHTML(app) {
                 const b = app.getBook(bid);
                 if (!b) return;
                 const on = filter === bid;
-                pills += `<button type="button" class="swr-catpill${on ? " is-on" : ""}" data-act="note-filter" data-filter="${esc(bid)}" aria-pressed="${on ? "true" : "false"}">《${esc(b.title)}》</button>`;
+                const label = `《${b.title}》`;
+                pills += `<button type="button" class="swr-catpill${on ? " is-on" : ""}" data-act="note-filter" data-filter="${esc(bid)}" aria-pressed="${on ? "true" : "false"}" title="${esc(label)}"><span class="swr-catpill__label">${esc(label)}</span></button>`;
             });
             filterBar = `<div class="swr-catwrap"><div class="swr-catbar" role="group" aria-label="读书笔记筛选">${pills}</div></div>`;
         }
@@ -3644,8 +4002,9 @@ function settingsBodyHTML(app) {
                 </div>
             </div>
             <div class="swr-field"><label>显示模式</label><div class="swr-field__ctl"><div class="swr-seg--pill">${modeChips}</div></div></div>
+            <div class="swr-field"><label>整体风格</label><div class="swr-field__ctl"><div class="swr-skins">${styleHTML(cfg)}</div></div></div>
             <div class="swr-field"><label>主题色</label><div class="swr-field__ctl"><div class="swr-skins">${skinsHTML(cfg)}</div></div></div>
-            <div class="swr-field"><label>上下分割</label><div class="swr-field__ctl"><div class="swr-seg--pill swr-seg--grid">${dividerChips}</div></div></div>
+            ${(cfg.skin === "skyroom" || cfg.skin === "glass") ? "" : `<div class="swr-field"><label>上下分割</label><div class="swr-field__ctl"><div class="swr-seg--pill swr-seg--grid">${dividerChips}</div></div></div>`}
         </section>
 
         <section class="swr-setcard">
@@ -3790,7 +4149,9 @@ function openDD(trigger, options, current, onPick) {
         portal.classList.add("is-up");
     }
     portal.style.top = Math.max(8, top) + "px";
-    portal.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left)) + "px";
+    let ddLeft = r.right - pw; /* 默认右对齐触发器（原生 select 习惯） */
+    if (ddLeft < 8) ddLeft = r.left; /* 左侧放不下再回退左对齐 */
+    portal.style.left = Math.max(8, Math.min(window.innerWidth - pw - 12, ddLeft)) + "px";
 
     const listEl = portal.querySelector(".swr-dd-portal__list");
     const onDown = (e) => {
@@ -3895,7 +4256,7 @@ function openBookMenu(app, anchorEl, book) {
         { label: "编辑书籍信息", icon: "edit", onPick: () => openEditBookModal(app, book) }
     ].concat(statusItems, [
         { sep: true },
-        { label: book.noteDocId ? "同步新笔记到思源" : "同步本书笔记到思源", icon: "refresh", onPick: () => syncBookNotesToSiyuan(app, book) },
+        { label: "同步本书笔记到思源", icon: "refresh", onPick: () => syncBookNotesToSiyuan(app, book) },
         { label: "导出本书笔记", icon: "doc", onPick: () => exportNotesFlow(app, { scope: "book", bookId: book.id }) },
         { label: "删除这本书", icon: "trash", danger: true, onPick: () => app.deleteBook(book) }
     ]);
@@ -4167,7 +4528,7 @@ function openBookDetailModal(app, book) {
         <div class="swr-modal__foot">
             <div class="swr-bookedit__fbtns">
                 <button type="button" class="swr-btn" data-m="edit">${ico("edit")} 编辑信息</button>
-                <button type="button" class="swr-btn" data-m="sync">${ico("refresh")} ${book.noteDocId ? "同步新笔记" : "同步到思源"}</button>
+                <button type="button" class="swr-btn" data-m="sync">${ico("refresh")} 同步到思源</button>
                 <button type="button" class="swr-btn" data-m="export">${ico("doc")} 导出笔记</button>
             </div>
             <div class="swr-bookedit__fbtns">
@@ -4224,7 +4585,6 @@ function openBookDetailModal(app, book) {
             await syncBookNotesToSiyuan(app, book);
             const ss = mask.querySelector('[data-ref="syncstat"]');
             if (ss && book.noteDocId) ss.textContent = "已绑定思源文档";
-            if (book.noteDocId) btn.innerHTML = `${ico("refresh")} 同步新笔记`;
         }
         else if (m === "export") { cleanup(); exportNotesFlow(app, { scope: "book", bookId: book.id }); }
         else if (m === "open-series" && book.series) {
@@ -4566,7 +4926,7 @@ function openReadingReviewModal(app) {
         `).join("")}</div>`
         : `<div class="swr-rev-empty">
             <span>还没有标记为「已读完」的书，完成第一本书后会陈列在这面画廊里。</span>
-            ${nearestBook ? `<button type="button" class="swr-rev-empty__btn" data-open-book="${esc(nearestBook.id)}">继续攻读《${esc(nearestBook.title)}》（${Math.round(bookPct(nearestBook))}%）</button>` : ""}
+            ${nearestBook ? `<button type="button" class="swr-rev-empty__btn" data-open-book="${esc(nearestBook.id)}">继续攻读《${esc(String(nearestBook.title || "").replace(/^《+/, "").replace(/》+$/, ""))}》（${Math.round(bookPct(nearestBook))}%）</button>` : ""}
         </div>`;
 
     // Heatmap columns HTML
@@ -4932,7 +5292,7 @@ function openEditBookModal(app, book) {
                 <div class="swr-bookedit__cacts">
                     <button type="button" class="swr-btn swr-bookedit__cbtn" data-m="pick-cover">${ico("upload")}<span>上传封面</span></button>
                     ${pdfBtn}
-                    <button type="button" class="swr-btn swr-bookedit__cbtn" data-m="clear-cover">${ico("refresh")}<span>恢复默认</span></button>
+                    <button type="button" class="swr-btn swr-bookedit__cbtn" data-m="clear-cover">${ico("refresh")}<span>恢复原生封面</span></button>
                 </div>
                 <div class="swr-bookedit__palwrap">
                     <div class="swr-bookedit__pallabel">默认封面色</div>
@@ -5001,13 +5361,14 @@ function openEditBookModal(app, book) {
 
     let saving = false;
 
-    const hasCustomCover = () => (coverAction === "set" && !!previewObjUrl) || (coverAction === "keep" && !!book.cover);
+    const shownCover = () => coverAction === "clear" ? nativeCoverPath(book) : (coverAction === "keep" ? book.cover : "");
+    const hasCustomCover = () => (coverAction === "set" && !!previewObjUrl) || !!shownCover();
 
     const renderPreview = () => {
         if (coverAction === "set" && previewObjUrl) {
             previewEl.innerHTML = `<img src="${previewObjUrl}" alt="封面预览">`;
-        } else if (coverAction === "keep" && book.cover) {
-            previewEl.innerHTML = `<img src="${esc(coverUrl(book))}" alt="${esc(book.title || "")}">`;
+        } else if (shownCover()) {
+            previewEl.innerHTML = `<img src="${esc(coverUrl({ ...book, cover: shownCover() }))}" alt="${esc(book.title || "")}">`;
         } else {
             const draft = {
                 title: (titleInput.value || "").trim() || book.title || "未命名书籍",
@@ -5017,12 +5378,10 @@ function openEditBookModal(app, book) {
             };
             previewEl.innerHTML = generatedCoverHTML(draft);
         }
-        if (clearBtn) clearBtn.disabled = !hasCustomCover();
-        const shownPal = curPalette >= 0
-            ? curPalette
-            : (hashStr(((titleInput.value || "").trim() || book.title || "") + "|" + (authorInput.value || "").trim()) % COVER_PALETTES.length);
+        /* 「恢复原生封面」始终可点：即使当前已是生成封面，也可回到 EPUB 原生封面 */
+        if (clearBtn) clearBtn.disabled = false;
         swatchesEl.querySelectorAll("[data-pal]").forEach((btn) => {
-            btn.classList.toggle("is-on", !hasCustomCover() && Number(btn.dataset.pal) === shownPal);
+            btn.classList.toggle("is-on", !hasCustomCover() && curPalette >= 0 && Number(btn.dataset.pal) === curPalette);
         });
     };
 
@@ -5161,12 +5520,16 @@ function openEditBookModal(app, book) {
         const palBtn = e.target.closest("[data-pal]");
         if (palBtn) {
             curPalette = Number(palBtn.dataset.pal);
-            if (hasCustomCover()) {
-                if (previewObjUrl) { URL.revokeObjectURL(previewObjUrl); previewObjUrl = ""; }
+            if (!Number.isInteger(curPalette)) return;
+            /* 任何状态下选默认色 = 使用生成封面：清掉上传预览，强制刷新预览 */
+            if (coverAction === "set" && previewObjUrl) {
+                URL.revokeObjectURL(previewObjUrl);
+                previewObjUrl = "";
                 pendingBlob = null;
-                coverAction = "clear";
             }
+            coverAction = "generate";
             renderPreview();
+            swrToast("已选默认封面色，点「保存修改」生效");
             return;
         }
         const act = e.target.closest("[data-m]");
@@ -5178,6 +5541,7 @@ function openEditBookModal(app, book) {
         else if (m === "clear-cover") {
             if (previewObjUrl) { URL.revokeObjectURL(previewObjUrl); previewObjUrl = ""; }
             pendingBlob = null;
+            curPalette = -1;
             coverAction = "clear";
             renderPreview();
         } else if (m === "toggle-fav") {
@@ -5275,6 +5639,7 @@ function promptDialog(app, opts) {
         const fin = (v) => {
             if (done) return;
             done = true;
+            clearTimeout(attachTimer);
             document.removeEventListener("keydown", onKey, true);
             document.removeEventListener("mousedown", onDown, true);
             closeModal(mask);
@@ -5302,7 +5667,7 @@ function promptDialog(app, opts) {
             colorInput.addEventListener("input", () => { if (hexCode) hexCode.textContent = colorInput.value; });
         }
         document.addEventListener("keydown", onKey, true);
-        setTimeout(() => { /* attach backdrop after open to avoid immediate close */ document.addEventListener("mousedown", onDown, true); }, 0);
+        const attachTimer = setTimeout(() => { /* attach backdrop after open to avoid immediate close */ if (!done) document.addEventListener("mousedown", onDown, true); }, 0);
         setTimeout(() => {
             try {
                 nameInput.focus();
@@ -5363,13 +5728,16 @@ function openAppearance(app) {
         </div>
         <div class="swr-look">
             <div class="swr-look__row"><div class="swr-look__label">显示模式</div><div class="swr-seg--pill" data-part="modes">${themeModeChipsHTML(app)}</div></div>
+            <div class="swr-look__row"><div class="swr-look__label">整体风格</div><div class="swr-skins" data-part="styles">${styleHTML(app.config)}</div></div>
             <div class="swr-look__row"><div class="swr-look__label">主题色</div><div class="swr-skins" data-part="skins">${skinsHTML(app.config)}</div></div>
         </div>`, { look: true });
     mask.classList.add("swr-modal--look");
     const refresh = () => {
         const m = mask.querySelector('[data-part="modes"]');
         const s = mask.querySelector('[data-part="skins"]');
+        const st = mask.querySelector('[data-part="styles"]');
         if (m) m.innerHTML = themeModeChipsHTML(app);
+        if (st) st.innerHTML = styleHTML(app.config);
         if (s) s.innerHTML = skinsHTML(app.config);
     };
     mask.addEventListener("mousedown", (e) => { if (e.target === mask) closeModal(mask); });
@@ -5380,6 +5748,7 @@ function openAppearance(app) {
         const act = el.dataset.act;
         if (act === "set-mode") { app.updateConfig({ themeMode: el.dataset.mode }); refresh(); }
         else if (act === "set-skin") { app.pickSkin(el.dataset.skin); refresh(); }
+        else if (act === "set-style") { app.pickStyle(el.dataset.style); refresh(); }
         else if (act === "skin-add") { await app.addSkinFlow(); refresh(); }
         else if (act === "skin-rename") { await app.renameSkinFlow(el.dataset.skin); refresh(); }
         else if (act === "skin-del") { await app.deleteSkinFlow(el.dataset.skin); refresh(); }
@@ -5397,11 +5766,28 @@ function sanitizeDocTitle(t) {
     return String(t || "读书笔记").replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "读书笔记";
 }
 
+const booksWritingNotes = new WeakSet();
+
+function bookNotePath(app, book) {
+    const title = sanitizeDocTitle(`《${book.title}》读书笔记`);
+    const suffix = " · " + sanitizeDocTitle(book.id).slice(0, 30);
+    return buildNoteDocPath(app.config.notePath, title.slice(0, 80 - suffix.length) + suffix);
+}
+
+function bindBookNotes(book, docId, marks) {
+    const sameDocument = docId && docId === book.noteDocId;
+    const ids = sameDocument ? (book.syncedMarkIds || []) : [];
+    const versions = sameDocument ? (book.syncedMarkVersions || {}) : {};
+    book.noteDocId = docId;
+    book.syncedMarkIds = Array.from(new Set(ids.concat(marks.map((mark) => mark.id))));
+    book.syncedMarkVersions = { ...versions, ...Object.fromEntries(marks.map((mark) => [mark.id, mark.updatedAt || mark.createdAt || 0])) };
+}
+
 async function exportNotesFlow(app, opts) {
     opts = opts || {};
     const scope = opts.scope || "all";
     const all = app.marks.filter((m) => app.getBook(m.bookId));
-    const marks = scope === "book" ? all.filter((m) => m.bookId === opts.bookId) : all;
+    const marks = (scope === "book" ? all.filter((m) => m.bookId === opts.bookId) : all).map((m) => ({ ...m }));
     if (!marks.length) { swrToast("还没有划线可以导出", "error"); return; }
     if (!app.plugin.notebooks || !app.plugin.notebooks.length) await app.loadNotebooks();
     const nbs = app.notebooks || [];
@@ -5416,8 +5802,9 @@ async function exportNotesFlow(app, opts) {
     const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
     let docTitle;
     let md = "";
+    let book = null;
     if (scope === "book") {
-        const book = app.getBook(opts.bookId);
+        book = app.getBook(opts.bookId);
         if (!book) { swrToast("找不到这本书了", "error"); return; }
         docTitle = `《${book.title}》读书笔记`;
         md += `# 《${book.title}》读书笔记\n\n`;
@@ -5436,17 +5823,15 @@ async function exportNotesFlow(app, opts) {
             md += buildBookMarksMd(app, book, list);
         });
     }
+    if (book && booksWritingNotes.has(book)) { swrToast("正在写入这本书的笔记，请稍候"); return; }
+    if (book) booksWritingNotes.add(book);
     try {
-        const docPath = buildNoteDocPath(app.config.notePath, docTitle);
+        const docPath = book ? bookNotePath(app, book) : buildNoteDocPath(app.config.notePath, docTitle);
         const docId = await apiCreateDocWithMd(nb, docPath, md);
-        if (scope === "book" && docId) {
-            const bk = app.getBook(opts.bookId);
-            if (bk) {
-                bk.noteDocId = docId;
-                bk.syncedMarkIds = Array.from(new Set((bk.syncedMarkIds || []).concat(marks.map((m) => m.id))));
-                bk.updatedAt = Date.now();
-                app.saveBooksNow();
-            }
+        if (book && docId) {
+            bindBookNotes(book, docId, marks);
+            book.updatedAt = Date.now();
+            await app.saveBooksNow();
         }
         swrToast(`已导出为思源笔记：${docPath}`, "ok", 2600);
         try {
@@ -5454,6 +5839,8 @@ async function exportNotesFlow(app, opts) {
         } catch (e) { /* 打开失败不影响导出结果 */ }
     } catch (e) {
         swrToast("导出失败：" + ((e && e.message) || e), "error", 3600);
+    } finally {
+        if (book) booksWritingNotes.delete(book);
     }
 }
 
@@ -5479,7 +5866,7 @@ function buildBookMarksMd(app, book, marks) {
 
 async function syncBookNotesToSiyuan(app, book) {
     if (!book) return;
-    const marks = app.marks.filter((m) => m.bookId === book.id);
+    const marks = app.marks.filter((m) => m.bookId === book.id).map((m) => ({ ...m }));
     if (!marks.length) { swrToast("这本书还没有划线可以同步", "error"); return; }
     if (!app.plugin.notebooks || !app.plugin.notebooks.length) await app.loadNotebooks();
     const nbs = app.notebooks || [];
@@ -5493,35 +5880,35 @@ async function syncBookNotesToSiyuan(app, book) {
     const now = new Date();
     const ts = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
     const docTitle = `《${book.title}》读书笔记`;
-    const docPath = buildNoteDocPath(app.config.notePath, docTitle);
+    const docPath = bookNotePath(app, book);
+    if (booksWritingNotes.has(book)) { swrToast("正在写入这本书的笔记，请稍候"); return; }
+    booksWritingNotes.add(book);
     try {
-        let targetId = book.noteDocId || "";
-        if (targetId && !(await apiBlockExists(targetId))) targetId = "";
-        if (!targetId) {
-            const ids = await apiGetIDsByHPath(nb, docPath);
-            if (ids && ids.length) targetId = ids[0];
-        }
+        const targetId = await apiBlockExists(book.noteDocId) ? book.noteDocId : "";
         if (targetId) {
             const syncedSet = new Set(book.syncedMarkIds || []);
-            const unsynced = marks.filter((m) => !syncedSet.has(m.id));
-            if (!unsynced.length) {
+            const versions = book.syncedMarkVersions || {};
+            const added = marks.filter((m) => !syncedSet.has(m.id));
+            const revised = marks.filter((m) => syncedSet.has(m.id)
+                && (m.updatedAt || 0) > (Object.hasOwn(versions, m.id) ? versions[m.id] : (m.createdAt || 0)));
+            if (!added.length && !revised.length) {
                 swrToast("思源笔记已是最新，正在打开绑定文档", "ok", 2200);
                 try { openTab({ app: app.plugin.app, doc: { id: targetId } }); } catch (e) { /* ignore */ }
                 return;
             }
-            const appendMd = `---\n\n> 增量同步于 ${ts} · 新增 ${unsynced.length} 条划线\n\n` + buildBookMarksMd(app, book, unsynced);
+            let appendMd = `---\n\n> 同步于 ${ts}\n\n`;
+            if (added.length) appendMd += `## 新增划线（${added.length} 条）\n\n` + buildBookMarksMd(app, book, added);
+            if (revised.length) appendMd += `## 已更新的批注（${revised.length} 条）\n\n` + buildBookMarksMd(app, book, revised);
             await apiAppendBlock(targetId, appendMd);
-            book.noteDocId = targetId;
-            book.syncedMarkIds = Array.from(new Set((book.syncedMarkIds || []).concat(unsynced.map((m) => m.id))));
+            bindBookNotes(book, targetId, added.concat(revised));
             book.updatedAt = Date.now();
             await app.saveBooksNow();
-            swrToast(`已增量同步 ${unsynced.length} 条新划线到思源笔记`, "ok", 2600);
+            swrToast(`已同步到思源笔记 · 新增 ${added.length} 条，更新 ${revised.length} 条`, "ok", 2600);
             try { openTab({ app: app.plugin.app, doc: { id: targetId } }); } catch (e) { /* ignore */ }
         } else {
             const md = `# ${docTitle}\n\n> 作者：${book.author || "未知作者"} · 首次同步于 ${ts} · 共 ${marks.length} 条\n\n` + buildBookMarksMd(app, book, marks);
             const docId = await apiCreateDocWithMd(nb, docPath, md);
-            book.noteDocId = docId || "";
-            book.syncedMarkIds = marks.map((m) => m.id);
+            bindBookNotes(book, docId, marks);
             book.updatedAt = Date.now();
             await app.saveBooksNow();
             swrToast(`已创建并绑定思源笔记：${docPath}`, "ok", 2600);
@@ -5529,6 +5916,8 @@ async function syncBookNotesToSiyuan(app, book) {
         }
     } catch (e) {
         swrToast("同步失败：" + ((e && e.message) || e), "error", 3600);
+    } finally {
+        booksWritingNotes.delete(book);
     }
 }
 
@@ -5773,8 +6162,14 @@ class ReaderView {
 
     destroy() {
         try { clearInterval(this._trackTimer); this.flushTracking(); } catch (e) { /* ignore */ }
-        try { if (this._rendered && !this.errorState) this.saveProgressNow(); } catch (e) { /* ignore */ }
-        try { clearTimeout(this._saveProgTimer); clearTimeout(this._noteT); clearTimeout(this._searchT); clearTimeout(this._selT); clearTimeout(this._roT); clearTimeout(this._headHideT); clearTimeout(this._footHideT); clearTimeout(this._loadSpinT); clearTimeout(this._pdfResizeT); if (this._scrollRaf) { cancelAnimationFrame(this._scrollRaf); this._scrollRaf = 0; } } catch (e) { /* ignore */ }
+        try {
+            if (this._rendered && !this.errorState && !this.loading) {
+                if (this.pdfMode && this._scrollRaf) this.onPdfScroll();
+                this.saveProgressNow();
+            }
+        } catch (e) { /* ignore */ }
+        this.closeSearchPop();
+        try { clearTimeout(this._saveProgTimer); clearTimeout(this._noteT); clearTimeout(this._selT); clearTimeout(this._roT); clearTimeout(this._headHideT); clearTimeout(this._footHideT); clearTimeout(this._loadSpinT); clearTimeout(this._pdfResizeT); if (this._scrollRaf) { cancelAnimationFrame(this._scrollRaf); this._scrollRaf = 0; } } catch (e) { /* ignore */ }
         try { if (this._stageRO) this._stageRO.disconnect(); } catch (e) { /* ignore */ }
         this._stageRO = null;
         try { if (this._pdfIO) this._pdfIO.disconnect(); } catch (e) { /* ignore */ }
@@ -5819,7 +6214,7 @@ class ReaderView {
         root.innerHTML = `<div class="swr-reader" data-swr-reader data-barstyle="${esc(barStyle)}">
             <header class="swr-rhead">
                 <div class="swr-rhead__left">
-                    <button type="button" class="swr-rhead__back" data-act="close-reader">${ico("chevL")}<span>书架</span></button>
+                    <button type="button" class="swr-rhead__back" data-act="close-reader" aria-label="返回书架" title="返回书架">${ico("chevL")}<span>书架</span></button>
                     <button type="button" class="swr-ibtn swr-rhead__toc" data-act="r-toc" title="目录（T）">${ico("list")}</button>
                     <div class="swr-rhead__titles">
                         <div class="swr-rhead__title" title="${esc(book.title)}">${esc(book.title)}</div>
@@ -6041,9 +6436,7 @@ class ReaderView {
                 this.app.parseCache.set(book.id, { epub: ep });
             }
             this.src = { kind: "epub", ep };
-            const toc = (ep.toc && ep.toc.length) ? ep.toc : ep.chapters.map((c, i) => ({ t: c.title, l: 0, c: i, a: "" }));
-            this.chapters = toc.map((t) => ({ t: t.t, l: clamp(parseInt(t.l, 10) || 0, 0, 2), c: clamp(parseInt(t.c, 10) || 0, 0, ep.chapters.length - 1), a: t.a || "" }));
-            if (!this.chapters.length) this.chapters = ep.chapters.map((c, i) => ({ t: c.title || ("第 " + (i + 1) + " 节"), l: 0, c: i, a: "" }));
+            this.chapters = ep.toc;
         } else if (book.format === "txt") {
             let text = cached && cached.text;
             if (text === undefined) {
@@ -7208,7 +7601,7 @@ class ReaderView {
         const book = this.book;
         const title = (book && book.title) || "未命名书籍";
         const docTitle = `《${title}》读书笔记`;
-        const docPath = buildNoteDocPath(app.config.notePath, docTitle);
+        const docPath = bookNotePath(app, book);
         const now = new Date();
         const ts = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
         const chTitle = this.selectionChapterTitle(sel.ch);
@@ -7216,25 +7609,24 @@ class ReaderView {
         const jumpUrl = buildSwrJumpUrl(book.id, sel.ch, "");
         const quoteLines = text.replace(/\r/g, "").split("\n").map((ln) => "> " + ln).join("\n");
         const entryMd = `${quoteLines}\n>\n> —— ${meta} · [↩ 回到书房原文](${jumpUrl})`;
+        if (booksWritingNotes.has(book)) { swrToast("正在写入这本书的笔记，请稍候"); return; }
+        booksWritingNotes.add(book);
         try {
-            let targetId = book.noteDocId || "";
-            if (targetId && !(await apiBlockExists(targetId))) targetId = "";
-            if (!targetId) {
-                const ids = await apiGetIDsByHPath(nb, docPath);
-                if (ids.length) targetId = ids[0];
-            }
+            const targetId = await apiBlockExists(book.noteDocId) ? book.noteDocId : "";
             if (targetId) {
                 await apiAppendBlock(targetId, entryMd);
-                if (book.noteDocId !== targetId) { book.noteDocId = targetId; app.saveBooksNow(); }
-                swrToast(`已追加到思源笔记：${docPath}`, "ok", 2200);
+                swrToast("已追加到本书的思源笔记", "ok", 2200);
             } else {
                 const header = `# ${docTitle}\n\n> 作者：${(book && book.author) || "未知作者"}\n\n`;
                 const docId = await apiCreateDocWithMd(nb, docPath, header + entryMd + "\n");
-                if (docId) { book.noteDocId = docId; app.saveBooksNow(); }
+                bindBookNotes(book, docId, []);
+                await app.saveBooksNow();
                 swrToast(`已存入思源笔记：${docPath}`, "ok", 2200);
             }
         } catch (e) {
             swrToast("存入失败：" + ((e && e.message) || e), "error", 3200);
+        } finally {
+            booksWritingNotes.delete(book);
         }
     }
 
@@ -7328,8 +7720,10 @@ class ReaderView {
         if (!ta) return;
         const m = this.app.getMark(this.popMarkId);
         if (!m) return;
-        m.note = ta.value.slice(0, 4000);
-        m.updatedAt = Date.now();
+        const note = ta.value.slice(0, 4000);
+        if (note === m.note) return;
+        m.note = note;
+        m.updatedAt = Math.max(Date.now(), (m.updatedAt || 0) + 1);
         this.app.saveMarks();
         clearTimeout(this._noteT);
         this._noteT = setTimeout(() => {
@@ -7463,7 +7857,10 @@ class ReaderView {
     }
 
     closeSearchPop() {
+        clearTimeout(this._searchT);
+        this._searchT = null;
         this.search.token++;
+        this.search.results = [];
         const pop = this.rootEl && this.rootEl.querySelector(".swr-searchpop");
         if (pop) pop.remove();
     }
@@ -7480,10 +7877,12 @@ class ReaderView {
     }
 
     async doSearch(q) {
+        if (!this.search.open) return;
+        this.closeSearchPop();
         q = String(q || "").trim();
         this.search.q = q;
-        if (!q) { this.closeSearchPop(); return; }
-        const token = ++this.search.token;
+        if (!q) return;
+        const token = this.search.token;
         this.showSearchPop(`<div class="swr-searchpop__head">“${esc(q)}”</div><div class="swr-searchpop__empty"><span class="swr-spin"></span> 正在搜索…</div>`);
         const lower = q.toLowerCase();
         const results = [];
@@ -7771,6 +8170,8 @@ class ReaderView {
             }
             this.pdfCurPage = clamp(Number(startPage) || 0, 0, Math.max(0, this.pdfPageCount - 1));
             await this.mountPdfPages();
+            if (!this.rootEl || !this.rootEl.isConnected || !this.pdfMode) return;
+            this._rendered = true;
             this.renderToc();
             this.syncPdfChrome();
             if (!this.isPdfSpread() && this.pdfCurPage > 0) this.scrollToPdfPage(this.pdfCurPage, true);
@@ -8593,19 +8994,22 @@ class ReaderView {
     onInput(e) {
         const t = e.target;
         if (t && t.matches && t.matches('[data-r="searchinput"]')) {
-            clearTimeout(this._searchT);
+            this.closeSearchPop();
             const v = t.value;
-            this._searchT = setTimeout(() => this.doSearch(v), 280);
+            if (v.trim()) this._searchT = setTimeout(() => this.doSearch(v), 280);
         }
     }
 
     onKeyDown(e) {
         const t = e.target;
-        if (e.key === "Enter" && t && t.matches && t.matches('[data-r="searchinput"]')) {
+        if (e.key === "Enter" && !e.isComposing && t && t.matches && t.matches('[data-r="searchinput"]')) {
             e.preventDefault();
-            if (this.search.results.length) {
+            const q = t.value.trim();
+            if (q === this.search.q && this.search.results.length) {
                 const r = this.search.results[0];
                 this.showChapter(r.ch, { find: r });
+            } else {
+                this.doSearch(q);
             }
         }
     }
@@ -8813,7 +9217,9 @@ class SwcReaderPlugin extends Plugin {
         /* 跟随思源明暗：定时核对（思源切主题后立刻重算强调色） */
         this._themeTimer = setInterval(() => {
             if (this._unloaded) return;
-            if (this.config.themeMode === "auto" || this.config.skin === SYSTEM_SKIN_KEY) {
+            if (this.config.themeMode === "auto" || this.config.skin === SYSTEM_SKIN_KEY
+                || (this.config.skin === "skyroom" && this.config.editorialSkin === SYSTEM_SKIN_KEY)
+                || (this.config.skin === "glass" && this.config.glassSkin === SYSTEM_SKIN_KEY)) {
                 try { applyThemeToDoc(this.config); } catch (e) { /* ignore */ }
             }
         }, 3000);
@@ -8842,6 +9248,7 @@ class SwcReaderPlugin extends Plugin {
 
     mountTab(element) {
         if (!element) return;
+        this.unmountTab(element);
         const app = new ReaderApp(this, element);
         this._apps.set(element, app);
         try {

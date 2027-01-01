@@ -2,7 +2,7 @@
   "name": "swc-reader",
   "author": "失焦",
   "url": "https://github.com/TIYU54/swc-reader",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minAppVersion": "3.0.0",
   "backends": [
     "all"
@@ -16,8 +16,8 @@
     "zh_CN": "书房"
   },
   "description": {
-    "default": "An ebook reader in the same dashboard style as Project Hub: bookshelf with continue-reading banner, cover grid and filters, a clean reader for EPUB / TXT / Markdown with table of contents, highlights in five colors, notes, bookmarks, in-book search and read-aloud, a reading-notes view that exports to SiYuan documents, reading-time goals, 16 skins, follow-SiYuan theme and deep-night mode. Files live in the workspace, data syncs with the workspace.",
-    "zh_CN": "电子书阅读器：书架支持继续阅读横幅、封面网格、筛选排序与拖拽导入；阅读页支持 EPUB / TXT / Markdown，含目录、五色划线、想法批注、书签、书内搜索、朗读与排版设置；读书笔记可按书查看并一键导出为思源文档；附阅读时长目标、16 套皮肤、跟随思源与深夜模式，与「项目管家」「个人主页」同一套三栏仪表盘风格。"
+    "default": "An ebook reader for SiYuan Note: bookshelf with continue-reading shelf, cover grid, filters, sorting and drag-in import; reader for EPUB / TXT / Markdown with table of contents, five highlight colors, notes, bookmarks, in-book search, read-aloud and typography settings; reading notes exportable to SiYuan documents; reading-time goals, 17 accent colors, three full-page visual styles (Classic / Editorial / Luminous Glass), follow-SiYuan theme and deep-night mode.",
+    "zh_CN": "电子书阅读器：书架支持继续阅读书托、封面网格、筛选排序与拖拽导入；阅读页支持 EPUB / TXT / Markdown，含目录、五色划线、想法批注、书签、书内搜索、朗读与排版设置；读书笔记可按书查看并一键导出为思源文档；附阅读时长目标、17 种主题色与 3 套整页视觉风格（经典 / 编辑风 / 光影玻璃风）、跟随思源与深夜模式，与「项目管家」「个人主页」同一套仪表盘设计语言。"
   },
   "readme": {
     "default": "README.md",

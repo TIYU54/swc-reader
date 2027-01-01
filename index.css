@@ -55,6 +55,7 @@
     --swr-accent-2: #6f78de;
     --swr-accent-soft: #eceefb;
     --swr-accent-soft-2: #f1f2fb;
+    --swr-control-accent: color-mix(in srgb, var(--swr-accent) 26%, var(--swr-text));
     --swr-brand-deep: #2f3796;
     --swr-brand-mid: #434dc0;
     --swr-brand-3: #7c85e6;
@@ -890,7 +891,7 @@ html[data-swr-dark="1"] .swr-book-leaf {
 }
 
 .swr-navseg__btn:hover {
-    color: var(--swr-accent);
+    color: var(--swr-control-accent);
 }
 
 .swr-navseg__btn:active {
@@ -899,7 +900,7 @@ html[data-swr-dark="1"] .swr-book-leaf {
 
 .swr-navseg__btn.is-on,
 .swr-navseg__btn.is-on:hover {
-    color: var(--swr-accent);
+    color: var(--swr-control-accent);
     font-weight: 700;
     background: transparent;
     box-shadow: none;
@@ -996,7 +997,7 @@ html[data-swr-dark="1"] .swr-book-leaf {
 
 .swr-search {
     flex: 0 1 330px;
-    min-width: 104px;
+    min-width: min(245px, 100%);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1212,13 +1213,13 @@ html[data-swr-dark="1"] .swr-pill:hover {
 
 .swr-btn--primary {
     background: var(--swr-accent);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent, #fff);
     box-shadow: 0 6px 16px color-mix(in srgb, var(--swr-accent) 30%, transparent);
 }
 
 .swr-btn--primary:hover {
     background: var(--swr-accent-2);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent-hover, #fff);
 }
 
 .swr-btn--danger {
@@ -1498,7 +1499,7 @@ html[data-swr-dark="1"] .swr-shelfview > .swr-stage::before {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(240, 243, 248, 0.36) 48%, rgba(255, 255, 255, 0.68) 100%);
     -webkit-backdrop-filter: blur(18px) saturate(190%);
     backdrop-filter: blur(18px) saturate(190%);
-    color: var(--swr-accent);
+    color: var(--swr-control-accent);
     font-weight: 600;
     letter-spacing: 0.02em;
     box-shadow:
@@ -1550,7 +1551,7 @@ html[data-swr-dark="1"] .swr-shelfview > .swr-stage::before {
 .swr-root .swr-btn.swr-stage__go:hover {
     transform: translateY(-1px);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 248, 252, 0.48) 48%, rgba(255, 255, 255, 0.82) 100%);
-    color: color-mix(in srgb, var(--swr-accent) 88%, #000000);
+    color: var(--swr-control-accent);
     box-shadow:
         0 16px 30px -8px rgba(15, 23, 42, 0.22),
         0 4px 10px -2px rgba(15, 23, 42, 0.09),
@@ -3246,7 +3247,7 @@ html[data-swr-dark="1"] .swr-root[data-page="shelf"]:has(.swr-shelfview--solo) .
 .swr-setcard__sub {
     margin-top: 2px;
     font-size: 11.5px;
-    color: var(--swr-text-3);
+    color: var(--swr-text-2);
     line-height: 1.55;
 }
 
@@ -3980,7 +3981,7 @@ html[data-swr-dark="1"] .swr-wk {
 }
 
 /* 书架（夜间） */
-html[data-swr-dark="1"] .swr-stage {
+html[data-swr-dark="1"] .swr-shelfview > .swr-stage {
     background: transparent;
 }
 
@@ -4500,13 +4501,13 @@ html[data-swr-dark="1"] .swr-book__cover {
 
 .swr-modal .swr-btn--primary {
     background: var(--swr-accent);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent, #fff);
     box-shadow: 0 6px 16px color-mix(in srgb, var(--swr-accent) 30%, transparent);
 }
 
 .swr-modal .swr-btn--primary:hover {
     background: var(--swr-accent-2);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent-hover, #fff);
 }
 
 .swr-modal .swr-btn--danger {
@@ -5063,7 +5064,7 @@ html[data-swr-dark="1"] .swr-rhead .swr-seg > .swr-ibtn:nth-child(4)::after {
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: color-mix(in srgb, var(--swr-paper-text, var(--swr-text)) 52%, transparent);
+    color: color-mix(in srgb, var(--swr-paper-text) 82%, var(--swr-paper-bg));
     font-family: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
     font-size: 13.5px;
     line-height: 1.45;
@@ -5101,7 +5102,7 @@ html[data-swr-dark="1"] .swr-rhead .swr-seg > .swr-ibtn:nth-child(4)::after {
 }
 
 .swr-toc__item.is-on {
-    background: var(--swr-surface);
+    background: var(--swr-paper-soft);
     color: var(--swr-paper-text, var(--swr-text));
     font-weight: 600;
     box-shadow:
@@ -5120,8 +5121,6 @@ html[data-swr-dark="1"] .swr-rhead .swr-seg > .swr-ibtn:nth-child(4)::after {
 }
 
 html[data-swr-dark="1"] .swr-toc__item.is-on {
-    background: rgba(255, 255, 255, 0.11);
-    color: #f5f7fb;
     box-shadow:
         0 10px 26px rgba(0, 0, 0, 0.44),
         inset 0 0 0 1px rgba(255, 255, 255, 0.13);
@@ -5549,6 +5548,7 @@ html[data-swr-dark="1"] .swr-toc__item.is-on {
 /* 划线 */
 .swr-hl {
     background: color-mix(in srgb, var(--hl, #f0b83a) 42%, transparent);
+    color: inherit;
     border-radius: 3px;
     padding: 0.08em 0;
     cursor: pointer;
@@ -7266,6 +7266,7 @@ html[data-swr-dark="1"] .swr-modal--look .swr-skin-add {
     backdrop-filter: blur(10px);
     -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
     mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+    transition: left 0.18s ease;
 }
 
 .swr-reader[data-barstyle="mist"]:has(.swr-toc:not(.is-closed)) .swr-rhead {
@@ -8323,6 +8324,7 @@ html[data-swr-dark="1"] .swr-bookedit__pill--fav.is-on {
     border-radius: 999px;
     background: color-mix(in srgb, var(--swr-accent) 10%, transparent);
     min-width: 0;
+    max-width: 100%;
 }
 
 .swr-catpill {
@@ -8355,18 +8357,32 @@ html[data-swr-dark="1"] .swr-bookedit__pill--fav.is-on {
 
 .swr-catpill.is-on {
     background: var(--swr-accent);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent, #fff);
     font-weight: 600;
     box-shadow: 0 2px 8px color-mix(in srgb, var(--swr-accent) 28%, transparent);
 }
 
 .swr-catpill.is-on:hover {
     background: var(--swr-accent);
-    color: #ffffff;
+    color: var(--swr-on-solid-accent, #fff);
 }
 
 .swr-catpill.is-on span {
     opacity: 0.88;
+}
+
+.swr-catpill[data-act="note-filter"] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.swr-catpill .swr-catpill__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: inherit;
+    opacity: 1;
 }
 
 .swr-catadd {
@@ -8458,7 +8474,7 @@ html[data-swr-dark="1"][data-swr-skin="mono"] .swr-catpill.is-on {
 }
 .swr-search__mode.is-on {
     background: var(--swr-accent);
-    color: #fff;
+    color: var(--swr-on-solid-accent, #fff);
     font-weight: 600;
 }
 html[data-swr-dark="1"][data-swr-skin="mono"] .swr-search__mode.is-on {
@@ -10024,3 +10040,5292 @@ html[data-swr-dark="1"][data-swr-skin="mono"] .swr-toolpill.is-on {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+/* =========================================================
+   编辑风 · SKYROOM SKIN（条件生效版）
+   仅当插件设置里选中皮肤「编辑风」(data-swr-skin="skyroom") 时生效；
+   切回其他皮肤时样式完全还原，原 index.css 与其他皮肤不受影响。
+   用法：思源「设置 → 外观 → 代码片段 → CSS」新建片段，粘贴本文件全部内容。
+   ========================================================= */
+
+
+/* =========================================================
+   编辑风 · SKYROOM THEME OVERRIDE
+   基于收敛版「编辑风」设计稿：
+     芥末黄 #E3A617 / 奶油白 #FFF6E8 / 赭红 #B44B3B
+     炭黑 #141414 / 亮黄 #FFD400 / 浅暖沙 #EFE0C2 / 浅杏 #F3DFBE
+   无封面书使用立体折页插画，书名、作者与格式由书籍数据排版
+   本段追加在原 index.css 之后，不修改任何原文件。
+   ========================================================= */
+html[data-swr-skin="skyroom"] body {
+    --swr-mustard: var(--swr-editorial-main, #E3A617);
+    --swr-cream: var(--swr-editorial-paper, #FFF6E8);
+    --swr-rust: var(--swr-editorial-accent, #B44B3B);
+    --swr-ink: #141414;
+    --swr-yellow: var(--swr-editorial-highlight, #FFD400);
+    --swr-sand: var(--swr-editorial-sand, #EFE0C2);
+    --swr-apricot: var(--swr-editorial-soft, #F3DFBE);
+    --swr-orange: #FF6A13;
+    --swr-navy: #1B2A6B;
+
+    --swr-bg: var(--swr-mustard);
+    --swr-rail-bg: var(--swr-mustard);
+    --swr-panel-bg: var(--swr-cream);
+    --swr-surface: var(--swr-cream);
+    --swr-card: var(--swr-cream);
+    --swr-soft: var(--swr-apricot);
+    --swr-track: var(--swr-sand);
+    --swr-track-2: var(--swr-editorial-main, #D9B455);
+    --swr-line: #141414;
+    --swr-line-2: #141414;
+    --swr-line-3: #141414;
+    --swr-text: #141414;
+    --swr-text-2: #4A4238;
+    --swr-text-3: #6E6356;
+    --swr-text-4: #9A8E7E;
+    --swr-danger: #B44B3B;
+    --swr-danger-soft: #F3DFBE;
+    --swr-danger-line: #B44B3B;
+    --swr-warn: var(--swr-mustard);
+    --swr-warn-soft: #F3DFBE;
+    --swr-ok: #1E7A2E;
+    --swr-banner-1: var(--swr-apricot);
+    --swr-banner-2: var(--swr-sand);
+    --swr-banner-3: var(--swr-cream);
+    --swr-pill-bg: var(--swr-cream);
+    --swr-pill-line: #141414;
+    --swr-seg-div: rgba(20, 20, 20, 0.22);
+
+    --swr-btn-pill: var(--swr-yellow);
+    --swr-btn-pill-hov: var(--swr-mustard);
+    --swr-btn-pill-on: #141414;
+    --swr-btn-pill-div: #141414;
+    --swr-btn-text: #141414;
+    --swr-btn-text-2: #141414;
+    --swr-btn-text-3: #4A4238;
+    --swr-btn-on-accent: var(--swr-cream);
+    --swr-mask: rgba(20, 20, 20, 0.58);
+
+    --swr-accent: var(--swr-rust);
+    --swr-accent-2: var(--swr-mustard);
+    --swr-accent-soft: var(--swr-apricot);
+    --swr-accent-soft-2: var(--swr-sand);
+    --swr-brand-deep: var(--swr-rust);
+    --swr-brand-mid: var(--swr-rust);
+    --swr-brand-3: var(--swr-mustard);
+    --swr-brand: var(--swr-rust);
+    --swr-brand-2: var(--swr-mustard);
+    --swr-green: var(--swr-rust);
+    --swr-green-2: var(--swr-mustard);
+    --swr-green-soft: var(--swr-apricot);
+
+    --swr-radius: 4px;
+    --swr-radius-lg: 6px;
+    --swr-shadow: none;
+    --swr-shadow-hover: none;
+
+    --swr-font-display: "Noto Sans SC", "Microsoft YaHei", "SimHei", sans-serif;
+    --swr-font-body: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --swr-font-eng: "Arial Black", "Impact", "Noto Sans SC", sans-serif;
+}
+
+
+
+/* ---------- 全局：去液态玻璃、去柔阴影、统一硬边插画语言 ---------- */
+html[data-swr-skin="skyroom"] .swr-root,
+html[data-swr-skin="skyroom"] .swr-modal,
+html[data-swr-skin="skyroom"] .swr-pop,
+html[data-swr-skin="skyroom"] .swr-menu {
+    font-family: var(--swr-font-body) !important;
+    color: var(--swr-text) !important;
+}
+html[data-swr-skin="skyroom"] .swr-root {
+    background: var(--swr-mustard) !important;
+}
+html[data-swr-skin="skyroom"] .swr-root *,
+html[data-swr-skin="skyroom"] .swr-root *::before,
+html[data-swr-skin="skyroom"] .swr-root *::after,
+html[data-swr-skin="skyroom"] .swr-modal *,
+html[data-swr-skin="skyroom"] .swr-modal *::before,
+html[data-swr-skin="skyroom"] .swr-modal *::after,
+html[data-swr-skin="skyroom"] .swr-pop *,
+html[data-swr-skin="skyroom"] .swr-pop *::before,
+html[data-swr-skin="skyroom"] .swr-pop *::after,
+html[data-swr-skin="skyroom"] .swr-menu *,
+html[data-swr-skin="skyroom"] .swr-menu *::before,
+html[data-swr-skin="skyroom"] .swr-menu *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-root button:focus-visible,
+html[data-swr-skin="skyroom"] .swr-root [role="button"]:focus-visible,
+html[data-swr-skin="skyroom"] .swr-root .swr-dd:focus-visible,
+html[data-swr-skin="skyroom"] .swr-modal button:focus-visible,
+html[data-swr-skin="skyroom"] .swr-menu button:focus-visible,
+html[data-swr-skin="skyroom"] .swr-pop button:focus-visible {
+    outline: 2px solid var(--swr-rust) !important;
+    outline-offset: 2px;
+}
+html[data-swr-skin="skyroom"] .swr-root ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    display: block;
+}
+html[data-swr-skin="skyroom"] .swr-root ::-webkit-scrollbar-thumb {
+    background: var(--swr-rust);
+    border-radius: 0;
+}
+html[data-swr-skin="skyroom"] .swr-root ::-webkit-scrollbar-track {
+    background: var(--swr-sand);
+}
+
+
+
+/* ---------- 页面外壳：芥末黄画布 + 奶油白硬边主面板 ---------- */
+html[data-swr-skin="skyroom"] .swr-page {
+    padding: 0 !important;
+    background: var(--swr-mustard) !important;
+}
+html[data-swr-skin="skyroom"] .swr-canvas {
+    max-width: 100% !important;
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-panel {
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-panel__head {
+    padding: 10px 28px 6px !important;
+    border-bottom: 2px solid var(--swr-ink);
+    background: var(--swr-cream);
+}
+html[data-swr-skin="skyroom"] .swr-panel__title {
+    font-family: var(--swr-font-display) !important;
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    color: var(--swr-rust) !important;
+    letter-spacing: -0.02em;
+}
+html[data-swr-skin="skyroom"] .swr-panel__sub {
+    color: var(--swr-text-3) !important;
+}
+
+
+
+/* ---------- 顶栏：黄油体字标 + 赭红方块 + 炭黑硬边 ---------- */
+html[data-swr-skin="skyroom"] .swr-topbar {
+    padding: 14px 28px 12px !important;
+    gap: 12px !important;
+    background: var(--swr-mustard) !important;
+    border-bottom: 2px solid var(--swr-ink);
+}
+html[data-swr-skin="skyroom"] .swr-wordmark {
+    font-family: var(--swr-font-display) !important;
+    font-size: 28px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--swr-ink) !important;
+    padding-right: 0 !important;
+    gap: 9px;
+}
+html[data-swr-skin="skyroom"] .swr-wordmark::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: var(--swr-rust);
+    border: 2px solid var(--swr-ink);
+}
+html[data-swr-skin="skyroom"] .swr-wordmark__text {
+    line-height: 1.1 !important;
+}
+html[data-swr-skin="skyroom"] .swr-root .swr-wordmark__book,
+html[data-swr-skin="skyroom"] .swr-book-base,
+html[data-swr-skin="skyroom"] .swr-book-wing,
+html[data-swr-skin="skyroom"] .swr-book-spine,
+html[data-swr-skin="skyroom"] .swr-book-leaf {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg {
+    flex: none !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    padding: 2px !important;
+    gap: 2px !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__btn {
+    border-radius: 2px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__btn:hover {
+    background: var(--swr-apricot) !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__btn.is-on,
+html[data-swr-skin="skyroom"] .swr-navseg__btn.is-on:hover {
+    background: var(--swr-ink) !important;
+    color: var(--swr-yellow) !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__dot {
+    background: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__dot.is-ready,
+html[data-swr-skin="skyroom"] .swr-navseg__dot.is-gliding {
+    background: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-navseg__count {
+    color: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-search {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-search:focus-within {
+    border-color: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-search input,
+html[data-swr-skin="skyroom"] .swr-search input::placeholder {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-root .swr-pill[data-act="import"],
+html[data-swr-skin="skyroom"] .swr-root .swr-btn.swr-stage__go,
+html[data-swr-skin="skyroom"] .swr-pill,
+html[data-swr-skin="skyroom"] .swr-pillbtn,
+html[data-swr-skin="skyroom"] .swr-ibtn,
+html[data-swr-skin="skyroom"] .swr-ibtn--ghost,
+html[data-swr-skin="skyroom"] .swr-btn {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+html[data-swr-skin="skyroom"] .swr-root .swr-pill[data-act="import"]::before,
+html[data-swr-skin="skyroom"] .swr-root .swr-pill[data-act="import"]::after,
+html[data-swr-skin="skyroom"] .swr-root .swr-btn.swr-stage__go::before,
+html[data-swr-skin="skyroom"] .swr-root .swr-btn.swr-stage__go::after {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-root .swr-pill[data-act="import"]:hover,
+html[data-swr-skin="skyroom"] .swr-root .swr-btn.swr-stage__go:hover,
+html[data-swr-skin="skyroom"] .swr-pill:hover,
+html[data-swr-skin="skyroom"] .swr-pillbtn:hover,
+html[data-swr-skin="skyroom"] .swr-btn:not(.swr-btn--primary):not(.swr-btn--danger):hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+    transform: translate(-1px, -1px);
+}
+html[data-swr-skin="skyroom"] .swr-ibtn,
+html[data-swr-skin="skyroom"] .swr-ibtn--ghost {
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-ibtn:hover,
+html[data-swr-skin="skyroom"] .swr-ibtn--ghost:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-btn--primary {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-btn--primary:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-btn--danger {
+    background: var(--swr-danger) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-btn--ghost {
+    background: transparent !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    padding: 2px !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button {
+    border-radius: 2px !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button:hover {
+    background: var(--swr-apricot) !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button.is-on {
+    background: var(--swr-ink) !important;
+    color: var(--swr-yellow) !important;
+}
+html[data-swr-skin="skyroom"] .swr-input,
+html[data-swr-skin="skyroom"] .swr-modalfield input,
+html[data-swr-skin="skyroom"] .swr-modalfield textarea,
+html[data-swr-skin="skyroom"] .swr-modalfield select {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+
+
+
+/* ---------- 书架主推舞台：芥末黄底 + 奶油白标题 + 取景框 ---------- */
+html[data-swr-skin="skyroom"] .swr-shelfview {
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-shelfview > .swr-stage::before {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-shelfview > .swr-stage {
+    background: var(--swr-mustard) !important;
+    border-bottom: 2px solid var(--swr-ink) !important;
+    min-height: 372px !important;
+    padding: 30px 36px 0 !important;
+    gap: 18px !important;
+    overflow: hidden;
+}
+
+
+
+/* 压底英文大字（覆盖原 ::after 隐藏规则） */
+html[data-swr-skin="skyroom"] .swr-shelfview > .swr-stage::after {
+    content: "SKYROOM";
+    display: block;
+    position: absolute;
+    z-index: 0;
+    left: -10px;
+    top: 26px;
+    font-family: var(--swr-font-eng);
+    font-size: clamp(90px, 13vw, 190px);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: rgba(255, 246, 232, 0.26);
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+    white-space: nowrap;
+}
+html[data-swr-skin="skyroom"] .swr-stage__copy {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 24px !important;
+    gap: 12px !important;
+    flex: 0 1 34% !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__kicker {
+    display: inline-block !important;
+    align-self: flex-start;
+    padding: 4px 10px;
+    background: var(--swr-ink);
+    color: var(--swr-cream) !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__title {
+    font-family: var(--swr-font-display) !important;
+    font-size: clamp(32px, 3.6vw, 52px) !important;
+    line-height: 1.1 !important;
+    font-weight: 900 !important;
+    color: var(--swr-rust) !important;
+    letter-spacing: -0.03em !important;
+    -webkit-text-stroke: 0.4px var(--swr-ink);
+}
+html[data-swr-skin="skyroom"] .swr-stage__title--sm {
+    font-size: clamp(28px, 3vw, 42px) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__sub {
+    color: var(--swr-ink) !important;
+    font-weight: 600;
+}
+html[data-swr-skin="skyroom"] .swr-stage__bar {
+    height: 8px !important;
+    border-radius: 0 !important;
+    border: 2px solid var(--swr-ink);
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__bar i {
+    border-radius: 0 !important;
+    background: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__go {
+    align-self: flex-start !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__meta {
+    color: var(--swr-ink) !important;
+    font-weight: 700;
+}
+html[data-swr-skin="skyroom"] .swr-stage__meta span:not(:last-child)::after {
+    background: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stage__books {
+    position: relative;
+    z-index: 1;
+    align-items: flex-end !important;
+}
+
+
+
+/* 主推书：取景框 + 四角标 + 黄底标牌 */
+html[data-swr-skin="skyroom"] .swr-stand--hero {
+    position: relative;
+}
+html[data-swr-skin="skyroom"] .swr-stand__cover,
+html[data-swr-skin="skyroom"] .swr-stand--hero .swr-stand__cover,
+html[data-swr-skin="skyroom"] .swr-stand--side .swr-stand__cover {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 2px !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+html[data-swr-skin="skyroom"] .swr-stand--hero .swr-stand__cover {
+    padding: 8px !important;
+}
+html[data-swr-skin="skyroom"] .swr-stand--hero::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: -10px;
+    top: -10px;
+    right: -10px;
+    bottom: -10px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--swr-ink), var(--swr-ink)) left top / 22px 3px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) left top / 3px 22px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) right top / 22px 3px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) right top / 3px 22px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) left bottom / 22px 3px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) left bottom / 3px 22px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) right bottom / 22px 3px no-repeat,
+        linear-gradient(var(--swr-ink), var(--swr-ink)) right bottom / 3px 22px no-repeat;
+}
+html[data-swr-skin="skyroom"] .swr-stand--hero::after {
+    content: "3:4 · BOOK";
+    position: absolute;
+    z-index: 3;
+    right: -6px;
+    top: -6px;
+    padding: 2px 6px;
+    background: var(--swr-yellow);
+    border: 2px solid var(--swr-ink);
+    color: var(--swr-ink);
+    font-family: var(--swr-font-eng);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+}
+html[data-swr-skin="skyroom"] .swr-plank {
+    background: var(--swr-ink) !important;
+    height: 8px !important;
+}
+
+
+
+/* ---------- 书架合集与书卡 ---------- */
+html[data-swr-skin="skyroom"] .swr-collection {
+    background: var(--swr-cream) !important;
+    border-top: 2px solid var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-collection::before,
+html[data-swr-skin="skyroom"] .swr-collection::after,
+html[data-swr-skin="skyroom"] .swr-root[data-divider] .swr-collection::before,
+html[data-swr-skin="skyroom"] .swr-root[data-divider] .swr-collection::after {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-collection__title {
+    font-family: var(--swr-font-display) !important;
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-collection__sub {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-collection__sub b {
+    color: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-catpill {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-catpill.is-on,
+html[data-swr-skin="skyroom"] .swr-catpill[aria-pressed="true"],
+html[data-swr-skin="skyroom"] .swr-catpill:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-toolpill {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover {
+    width: 96px !important;
+    aspect-ratio: 3 / 4 !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 2px !important;
+    background: var(--swr-apricot) !important;
+    overflow: hidden;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover:hover {
+    border-color: var(--swr-rust) !important;
+    transform: translate(-1px, -1px);
+}
+html[data-swr-skin="skyroom"] .swr-book__cover img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block;
+}
+html[data-swr-skin="skyroom"] .swr-book__title {
+    font-weight: 800 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__author,
+html[data-swr-skin="skyroom"] .swr-book__status {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__bar {
+    background: var(--swr-sand) !important;
+    border: 1px solid var(--swr-ink);
+    border-radius: 0 !important;
+    height: 5px !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__bar i {
+    background: var(--swr-rust) !important;
+    border-radius: 0 !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__badge {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 2px !important;
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__badge--fav,
+html[data-swr-skin="skyroom"] .swr-book__badge--done {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+
+
+
+/* ---------- 无封面书 · 色板封面与立体折页封面 ---------- */
+html[data-swr-skin="skyroom"] .swr-cover {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 12px 10px 0 !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 0 !important;
+    background: var(--cov-a, var(--swr-mustard)) !important;
+    color: var(--swr-navy) !important;
+    text-align: center !important;
+    overflow: hidden !important;
+}
+html[data-swr-skin="skyroom"] .swr-cover::before,
+html[data-swr-skin="skyroom"] .swr-cover::after {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-cover__kicker {
+    position: relative;
+    z-index: 1;
+    display: block !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em;
+    color: var(--swr-ink) !important;
+    margin: 0 0 4px !important;
+}
+html[data-swr-skin="skyroom"] .swr-cover__title {
+    position: relative;
+    z-index: 1;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--swr-font-display) !important;
+    font-size: 20px !important;
+    line-height: 1.18 !important;
+    font-weight: 900 !important;
+    color: var(--swr-navy) !important;
+    margin: 0 0 4px !important;
+    word-break: break-word;
+}
+html[data-swr-skin="skyroom"] .swr-cover__author {
+    position: relative;
+    z-index: 1;
+    display: block !important;
+    margin: 0 !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    color: var(--swr-ink) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+
+
+/* 窄书卡的自选色板封面 */
+html[data-swr-skin="skyroom"] .swr-book__cover .swr-cover {
+    padding: 6px 7px 0 !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover .swr-cover__kicker {
+    display: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover .swr-cover__title {
+    -webkit-line-clamp: 1;
+    font-size: 11px !important;
+    margin-bottom: 1px !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover .swr-cover__author {
+    font-size: 7px !important;
+}
+html[data-swr-skin="skyroom"] .swr-stand__cover .swr-cover__title {
+    -webkit-line-clamp: 1;
+    font-size: 22px !important;
+}
+
+html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) {
+    container: swr-cover-art / inline-size;
+    align-items: flex-start !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: #e3a617 url("/plugins/swc-reader/assets/skyroom-folded-book.webp") center / 100% 100% no-repeat !important;
+    color: #181411 !important;
+    text-align: left !important;
+}
+
+html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) .swr-cover__imprint {
+    display: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) .swr-cover__kicker {
+    display: block !important;
+    align-self: flex-start;
+    margin: 7.4cqw 0 0 7.8cqw !important;
+    padding: 0.8cqw 1.8cqw 0.65cqw;
+    background: #181411;
+    color: #fff6e8 !important;
+    font-size: clamp(6px, 2.5cqw, 13px) !important;
+    font-weight: 800 !important;
+    line-height: 1.2;
+    letter-spacing: 0.15em;
+    opacity: 1;
+}
+
+html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) .swr-cover__title {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    max-width: 76%;
+    margin: 3.3cqw 7.8cqw 0 !important;
+    color: #181411 !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: clamp(8px, 12.2cqw, 66px) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.025em;
+    text-shadow: none;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) .swr-cover__author {
+    display: block !important;
+    max-width: 84.4%;
+    margin: 2.2cqw 7.8cqw 0 !important;
+    color: #241a12 !important;
+    font-size: clamp(7px, 3.2cqw, 17px) !important;
+    line-height: 1.2;
+    opacity: 1;
+}
+
+@container swr-cover-art (max-width: 80px) {
+    html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) .swr-cover__title {
+        -webkit-line-clamp: 1;
+        max-width: 84.4%;
+        font-size: clamp(8px, 12cqw, 10px) !important;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+@container swr-cover-art (max-width: 44px) {
+    html[data-swr-skin="skyroom"] .swr-cover:not(.swr-cover--paled) :is(.swr-cover__kicker, .swr-cover__title, .swr-cover__author) {
+        display: none !important;
+    }
+}
+
+html[data-swr-skin="skyroom"] .swr-stand__cover--ghost,
+html[data-swr-skin="skyroom"] .swr-stage__books--ghost .swr-stand__cover--ghost {
+    border: 2px dashed var(--swr-ink) !important;
+    background: var(--swr-apricot) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stand__ghost-t {
+    color: var(--swr-rust) !important;
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+}
+
+
+
+/* ---------- 右侧信息栏 ---------- */
+html[data-swr-skin="skyroom"] .swr-railcard {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-railcard::-webkit-scrollbar {
+    width: 6px;
+    display: block;
+}
+html[data-swr-skin="skyroom"] .swr-railcard::-webkit-scrollbar-thumb {
+    background: var(--swr-rust);
+}
+html[data-swr-skin="skyroom"] .swr-rcard__head,
+html[data-swr-skin="skyroom"] .swr-panel-mini__head {
+    border-bottom: 2px solid var(--swr-ink) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 900 !important;
+}
+html[data-swr-skin="skyroom"] .swr-stat,
+html[data-swr-skin="skyroom"] .swr-wk__bars,
+html[data-swr-skin="skyroom"] .swr-goal__row,
+html[data-swr-skin="skyroom"] .swr-hm__cell {
+    border-color: var(--swr-ink) !important;
+}
+
+
+
+/* ---------- 读书笔记页 ---------- */
+html[data-swr-skin="skyroom"] [data-page="notes"] .swr-body {
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-nfilter__chip {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-nfilter__chip:hover {
+    background: var(--swr-apricot) !important;
+}
+html[data-swr-skin="skyroom"] .swr-nfilter__chip.is-on {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-notegroup {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-notegroup__head {
+    border-bottom: 2px solid var(--swr-ink) !important;
+    background: var(--swr-yellow) !important;
+}
+html[data-swr-skin="skyroom"] .swr-notegroup__title {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-notegroup__count {
+    color: var(--swr-rust) !important;
+    font-weight: 900 !important;
+}
+html[data-swr-skin="skyroom"] .swr-note {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-note:hover,
+html[data-swr-skin="skyroom"] .swr-note.is-flash {
+    border-color: var(--swr-rust) !important;
+    background: #FFFBF3 !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__bar {
+    border-left: 5px solid var(--swr-rust) !important;
+    background: var(--swr-apricot) !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__quote {
+    border-left: 4px solid var(--swr-rust) !important;
+    background: var(--swr-apricot) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__think {
+    border: 1.5px dashed var(--swr-rust) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__meta {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__op:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-note__op--danger:hover {
+    background: var(--swr-danger) !important;
+    color: var(--swr-cream) !important;
+}
+
+
+
+/* ---------- 阅读页：浅暖沙底 + 奶油白纸卡 + 炭黑底栏 ---------- */
+html[data-swr-skin="skyroom"] .swr-reader {
+    background: var(--swr-sand) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rhead {
+    background: var(--swr-cream) !important;
+    border-bottom: 2px solid var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-reader[data-barstyle="mist"] .swr-rhead::before {
+    display: none;
+}
+html[data-swr-skin="skyroom"] .swr-reader[data-barstyle="mist"]:has(.swr-toc:not(.is-closed)) .swr-rhead {
+    left: 8px;
+}
+html[data-swr-skin="skyroom"] .swr-reader[data-barstyle="folio"]:has(.swr-toc:not(.is-closed)) .swr-rhead {
+    left: 0;
+}
+html[data-swr-skin="skyroom"] .swr-rhead__title {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rhead__sub {
+    color: var(--swr-rust) !important;
+    font-weight: 700;
+}
+html[data-swr-skin="skyroom"] .swr-rhead__back,
+html[data-swr-skin="skyroom"] .swr-rhead__toc,
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-rhead__modebtn,
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-ibtn {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-rhead__modebtn {
+    flex: none;
+    padding-inline: 8px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+html[data-swr-skin="skyroom"] .swr-rhead__back:hover,
+html[data-swr-skin="skyroom"] .swr-rhead__toc:hover,
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-rhead__modebtn:is(:hover, .is-on),
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-ibtn:hover,
+html[data-swr-skin="skyroom"] .swr-rhead__toc.is-on,
+html[data-swr-skin="skyroom"] .swr-rhead .swr-seg > .swr-ibtn.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-reader {
+    --swr-reader-card: var(--swr-cream);
+    --swr-reader-ink: var(--swr-ink);
+    --swr-reader-muted: #675747;
+    --swr-reader-rule: #8b745c;
+    --swr-reader-rail: var(--swr-sand);
+    --swr-reader-fill: var(--swr-rust);
+}
+/* 书中搜索框与排版浮层（Aa） */
+html[data-swr-skin="skyroom"] .swr-rsearch {
+    padding: 0 4px 0 10px;
+    border: 2px solid var(--swr-reader-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-reader-card) !important;
+    color: var(--swr-reader-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rsearch:focus-within {
+    border-color: var(--swr-reader-fill) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rsearch input {
+    color: var(--swr-reader-ink) !important;
+    font-family: var(--swr-font-body) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rsearch input::placeholder {
+    color: var(--swr-reader-muted) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rsearch__x {
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--swr-reader-ink) !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    color: var(--swr-reader-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rsearch__x:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-typepop {
+    border: 2px solid var(--swr-reader-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-reader-card) !important;
+    color: var(--swr-reader-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-typerow > label {
+    color: var(--swr-reader-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-typepop__foot {
+    border-top: 1.5px solid var(--swr-reader-ink) !important;
+    color: var(--swr-reader-muted) !important;
+}
+html[data-swr-skin="skyroom"] .swr-typepop__reset {
+    color: var(--swr-reader-fill) !important;
+    font-weight: 700 !important;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc {
+    top: 64px;
+    bottom: 64px;
+    width: 252px;
+    border: 2px solid var(--swr-reader-ink);
+    border-radius: 3px;
+    background: var(--swr-reader-card);
+    color: var(--swr-reader-ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc .swr-panel-mini__head {
+    gap: 8px;
+    padding: 11px 10px 11px 13px;
+    border-bottom: 2px solid var(--swr-reader-ink);
+}
+
+html[data-swr-skin="skyroom"] .swr-toc .swr-panel-mini__head b {
+    color: var(--swr-reader-ink);
+    font: 800 15px/1.25 var(--swr-font-display);
+    letter-spacing: 0.05em;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc .swr-panel-mini__head > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--swr-reader-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc .swr-panel-mini__x {
+    border: 1px solid var(--swr-reader-ink);
+    border-radius: 2px;
+    color: var(--swr-reader-ink);
+}
+
+html[data-swr-skin="skyroom"] .swr-toc .swr-panel-mini__x:hover {
+    background: var(--swr-yellow);
+    color: var(--swr-ink);
+}
+
+html[data-swr-skin="skyroom"] .swr-toc__list {
+    gap: 0;
+    padding: 6px 9px 10px;
+    background: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc__item {
+    --swr-toc-indent: 0px;
+    width: 100%;
+    max-width: none;
+    min-height: 34px;
+    margin: 0;
+    padding: 7px 8px 7px calc(9px + var(--swr-toc-indent));
+    border-bottom: 1px solid var(--swr-reader-rule);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    color: var(--swr-reader-ink);
+    font-family: var(--swr-font-body);
+    letter-spacing: 0;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc__item[data-level="1"] { --swr-toc-indent: 9px; }
+html[data-swr-skin="skyroom"] .swr-toc__item[data-level="2"] { --swr-toc-indent: 18px; }
+
+html[data-swr-skin="skyroom"] .swr-toc__item::before {
+    content: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc__item:hover,
+html[data-swr-skin="skyroom"] .swr-toc__item.is-on {
+    background: var(--swr-apricot);
+    color: var(--swr-ink);
+    box-shadow: none;
+    transform: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-toc__item.is-on {
+    border-left-color: var(--swr-rust);
+    font-weight: 800;
+}
+
+html[data-swr-skin="skyroom"] .swr-marks {
+    border: 2px solid var(--swr-reader-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-reader-card) !important;
+    color: var(--swr-reader-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-marks .swr-panel-mini__head {
+    gap: 8px;
+    padding: 11px 10px 11px 13px;
+    border-bottom: 2px solid var(--swr-reader-ink);
+}
+html[data-swr-skin="skyroom"] .swr-marks .swr-panel-mini__head b {
+    color: var(--swr-reader-ink) !important;
+    font: 800 15px/1.25 var(--swr-font-display) !important;
+    letter-spacing: 0.05em;
+}
+html[data-swr-skin="skyroom"] .swr-marks .swr-panel-mini__head > span {
+    color: var(--swr-reader-muted) !important;
+    font-variant-numeric: tabular-nums;
+}
+html[data-swr-skin="skyroom"] .swr-marks .swr-panel-mini__x {
+    border: 1px solid var(--swr-reader-ink) !important;
+    border-radius: 2px !important;
+    color: var(--swr-reader-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-marks .swr-panel-mini__x:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-mtabs {
+    margin: 10px 10px 8px;
+    padding: 2px;
+    gap: 2px;
+    border: 2px solid var(--swr-reader-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-reader-rail) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-mtabs button {
+    height: 26px;
+    border-radius: 2px !important;
+    color: var(--swr-reader-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+html[data-swr-skin="skyroom"] .swr-mtabs button:hover:not(.is-on) {
+    background: color-mix(in srgb, var(--swr-reader-ink) 8%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-mtabs button.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-marks__list {
+    padding: 2px 10px 12px;
+}
+html[data-swr-skin="skyroom"] .swr-mrow {
+    padding: 9px 26px 9px 13px;
+    margin-bottom: 7px;
+    border: 1.5px solid var(--swr-reader-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-reader-card) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+html[data-swr-skin="skyroom"] .swr-mrow:hover {
+    background: var(--swr-reader-rail) !important;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__dot {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 0 !important;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__quote {
+    color: var(--swr-reader-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 12.5px !important;
+    font-weight: 600;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__note {
+    padding-left: 8px;
+    border-left: 2px solid var(--swr-reader-fill) !important;
+    color: var(--swr-reader-muted) !important;
+    font-size: 11.5px !important;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__meta {
+    color: var(--swr-reader-muted) !important;
+    font-variant-numeric: tabular-nums;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__x {
+    border-radius: 2px !important;
+    color: var(--swr-reader-muted) !important;
+}
+html[data-swr-skin="skyroom"] .swr-mrow__x:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-paper {
+    background: var(--swr-paper-bg);
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--swr-paper-text);
+}
+html[data-swr-skin="skyroom"] .swr-b--h1,
+html[data-swr-skin="skyroom"] .swr-b--h2,
+html[data-swr-skin="skyroom"] .swr-b--h3 {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+    color: var(--swr-paper-text);
+}
+html[data-swr-skin="skyroom"] .swr-chapter__btn {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hl--yellow,
+html[data-swr-skin="skyroom"] .swr-hl[data-color="yellow"] {
+    background: #F3DFBE !important;
+    color: var(--swr-ink);
+    border-bottom: 3px solid var(--swr-rust);
+}
+html[data-swr-skin="skyroom"] .swr-hl--green,
+html[data-swr-skin="skyroom"] .swr-hl--blue,
+html[data-swr-skin="skyroom"] .swr-hl--pink,
+html[data-swr-skin="skyroom"] .swr-hl--purple {
+    opacity: 0.82;
+}
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot {
+    gap: 12px;
+    padding: 4px 12px;
+    border: 2px solid var(--swr-reader-ink);
+    border-radius: 3px;
+    background: var(--swr-reader-card);
+    color: var(--swr-reader-ink);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot::before {
+    content: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__btn {
+    border: 1px solid var(--swr-reader-rule);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--swr-reader-ink);
+    font-family: var(--swr-font-body);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__btn:hover {
+    background: var(--swr-yellow);
+    color: var(--swr-ink);
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__track {
+    position: relative;
+    inset: auto;
+    min-width: 0;
+    height: 24px;
+    background: transparent;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__track::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 8px;
+    transform: translateY(-50%);
+    border: 1px solid var(--swr-reader-rule);
+    background: var(--swr-reader-rail);
+    pointer-events: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__track i {
+    top: 50%;
+    bottom: auto;
+    height: 6px;
+    transform: translateY(-50%);
+    border-radius: 0;
+    background: var(--swr-reader-fill);
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__track b,
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__track:hover b {
+    top: 50%;
+    width: 10px;
+    height: 14px;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--swr-ink);
+    border-radius: 1px;
+    background: var(--swr-yellow);
+    box-shadow: none;
+    pointer-events: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__pin {
+    top: 50%;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__pct {
+    margin: 0;
+    padding: 3px 7px;
+    border: 1px solid var(--swr-ink);
+    border-radius: 2px;
+    background: var(--swr-yellow);
+    color: var(--swr-ink);
+    font-family: var(--swr-font-body);
+    font-weight: 800;
+    letter-spacing: 0;
+    text-align: center;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__pct:hover {
+    background: var(--swr-apricot);
+    color: var(--swr-ink);
+}
+
+html[data-swr-skin="skyroom"] .swr-mini-pct,
+html[data-swr-skin="skyroom"] .swr-reader :is(.swr-rfoot__tip, .swr-rfoot__back) {
+    border: 1px solid var(--swr-reader-ink);
+    border-radius: 2px;
+    background: var(--swr-reader-card);
+    color: var(--swr-reader-ink);
+    font-weight: 700;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-swr-skin="skyroom"] .swr-reader .swr-rfoot__tip-s {
+    color: var(--swr-reader-muted);
+}
+
+html[data-swr-skin="skyroom"] .swr-mini-pct {
+    padding: 1px 5px;
+}
+html[data-swr-skin="skyroom"] .swr-selbar,
+html[data-swr-skin="skyroom"] .swr-pop,
+html[data-swr-skin="skyroom"] .swr-menu,
+html[data-swr-skin="skyroom"] .swr-modal__box,
+html[data-swr-skin="skyroom"] .swr-dd-portal__list {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-selbar__btn {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+}
+html[data-swr-skin="skyroom"] .swr-selbar__dot {
+    border: 2px solid var(--swr-ink) !important;
+}
+/* 划线颜色与想法浮层（.swr-pop） */
+html[data-swr-skin="skyroom"] .swr-pop__label {
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.03em;
+}
+html[data-swr-skin="skyroom"] .swr-pop__dot {
+    border: 2px solid var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop__dot.is-on {
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: 2px;
+}
+html[data-swr-skin="skyroom"] .swr-pop__quote {
+    padding: 8px 10px;
+    border: 1.5px solid var(--swr-ink) !important;
+    border-left: 4px solid var(--hl, #f0b83a) !important;
+    border-radius: 3px !important;
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop textarea {
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop textarea:focus {
+    border-color: var(--swr-rust) !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn {
+    padding: 0 11px;
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn[data-pop="close"] {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn[data-pop="close"]:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn--danger {
+    padding: 0 7px;
+}
+html[data-swr-skin="skyroom"] .swr-pop__btn--danger:hover {
+    background: var(--swr-rust) !important;
+    border-color: var(--swr-ink) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__label {
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__dot {
+    border-color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__dot.is-on {
+    outline-color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__quote {
+    border-color: var(--swr-cream) !important;
+    border-left-color: var(--hl, #f0b83a) !important;
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop textarea {
+    border-color: var(--swr-cream) !important;
+    background: var(--swr-editorial-dark-card, #332e27) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop textarea:focus {
+    border-color: var(--swr-yellow) !important;
+    background: var(--swr-editorial-dark-card, #332e27) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__btn {
+    border-color: var(--swr-cream) !important;
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop__btn[data-pop="close"] {
+    background: var(--swr-yellow) !important;
+    border-color: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+
+
+
+/* ---------- 设置页 ---------- */
+html[data-swr-skin="skyroom"] .swr-setcard,
+html[data-swr-skin="skyroom"] .swr-skin-item,
+html[data-swr-skin="skyroom"] .swr-skin-add {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-preview {
+    border: 2px solid var(--swr-ink);
+    border-radius: 4px;
+    box-shadow: none;
+}
+html[data-swr-skin="skyroom"] .swr-setcard__ico {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-switch.is-on i {
+    background: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-skin-item.is-on {
+    outline: 3px solid var(--swr-rust) !important;
+    outline-offset: 1px;
+}
+
+
+
+/* ---------- 空状态 ---------- */
+html[data-swr-skin="skyroom"] .swr-empty__ico {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-empty__ico {
+    border-color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-empty__title {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-empty__desc {
+    color: var(--swr-text-3) !important;
+}
+/* 阅读状态分组空占位与计数标 */
+html[data-swr-skin="skyroom"] .swr-stgroup + .swr-stgroup {
+    border-top: 1.5px dashed color-mix(in srgb, var(--swr-ink) 35%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-stgroup__name {
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-display) !important;
+    font-weight: 800 !important;
+}
+html[data-swr-skin="skyroom"] .swr-stgroup__count {
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-stgroup__empty {
+    border: 1.5px dashed color-mix(in srgb, var(--swr-ink) 45%, transparent) !important;
+    border-radius: 3px !important;
+    background: transparent !important;
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-stgroup__name {
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-stgroup__count {
+    border-color: var(--swr-cream) !important;
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-stgroup__empty {
+    border-color: color-mix(in srgb, var(--swr-cream) 36%, transparent) !important;
+    color: var(--swr-editorial-muted, #d4c7b6) !important;
+}
+
+
+
+/* ---------- 夜间：保持插画冲击力，底改炭黑、纸卡改暖灰 ---------- */
+html[data-swr-dark="1"] :is(.swr-field > label, .swr-field__hint, .swr-note__meta, .swr-typerow > label, .swr-modal__sub, .swr-detail__meta, .swr-rev-insight, .swr-stage__meta) {
+    color: var(--swr-text-2);
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-root[data-paper="follow"] {
+    --swr-paper-bg: var(--swr-editorial-dark-card, #332e27);
+    --swr-paper-text: var(--swr-cream);
+    --swr-paper-sub: var(--swr-editorial-muted, #d4c7b6);
+    --swr-paper-soft: var(--swr-editorial-dark-soft, #463d32);
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-root {
+    background: var(--swr-editorial-dark-page, #26221D) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-page {
+    background: var(--swr-editorial-dark-page, #26221D) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-panel,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-body,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-notegroup,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-note,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-railcard,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-marks,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-rhead,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-modal__box,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-pop,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-menu {
+    background: var(--swr-editorial-dark-card, #332E27) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-topbar,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-shelfview > .swr-stage {
+    background: var(--swr-editorial-main, #C89110) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-stage__title,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-wordmark,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-stage__meta {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-panel__title,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-collection__title {
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-book__title,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-rhead__title {
+    color: var(--swr-cream) !important;
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-reader {
+    --swr-reader-card: var(--swr-editorial-dark-card, #332e27);
+    --swr-reader-ink: var(--swr-cream);
+    --swr-reader-muted: var(--swr-editorial-muted, #d4c7b6);
+    --swr-reader-rule: #9d876c;
+    --swr-reader-rail: #504437;
+    --swr-reader-fill: var(--swr-mustard);
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-rhead__sub {
+    color: var(--swr-editorial-highlight, #ffd400) !important;
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-note__quote {
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    color: var(--swr-cream) !important;
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-note__meta,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__meta,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-modal__sub,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-panel__sub {
+    color: var(--swr-editorial-muted, #d4c7b6) !important;
+}
+
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-field__hint {
+    color: var(--swr-text-2);
+}
+
+/* ---------- 设置 · 整体风格 / 主题色芯片（编辑风组件化） ---------- */
+html[data-swr-skin="skyroom"] .swr-skin {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-skin i {
+    border: 2px solid var(--swr-ink) !important;
+    box-shadow: none !important;
+    border-radius: 50% !important;
+}
+html[data-swr-skin="skyroom"] .swr-skin.is-on {
+    background: var(--swr-yellow) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: 1px;
+}
+html[data-swr-skin="skyroom"] .swr-skin-add {
+    background: var(--swr-cream) !important;
+    border: 2px dashed var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-skin__edit,
+html[data-swr-skin="skyroom"] .swr-skin__del {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-field > label,
+html[data-swr-skin="skyroom"] .swr-look__label {
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+
+
+/* ============================================================
+   设置面板控件 · 编辑风统一组件化（v2 补齐）
+   覆盖：段选芯片 / 步进器 / 下拉触发器与面板 / 输入框 / 数值
+   视觉语言：奶油白底 + 2px 炭黑描边 + 4px 圆角 + 扁平无阴影
+   选中态：芥末黄 + 炭黑描边；强调：赭红
+   ============================================================ */
+
+/* ---------- 段选芯片（显示模式 / 书名·笔记·正文 / A− A＋） ---------- */
+html[data-swr-skin="skyroom"] .swr-seg--pill {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 2px !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-seg--pill button.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: -1px !important;
+}
+
+/* ---------- 步进器（− 13 px ＋ / − 30 分钟 ＋） ---------- */
+html[data-swr-skin="skyroom"] .swr-step {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-step button {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-step button:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-field__val {
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 800 !important;
+}
+
+/* ---------- 下拉触发器（最近阅读 / 失焦 / 选择已有目录） ---------- */
+html[data-swr-skin="skyroom"] .swr-dd {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd .swr-dd__val {
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd .swr-dd__arrow {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd:hover,
+html[data-swr-skin="skyroom"] .swr-dd.is-open {
+    background: var(--swr-sand) !important;
+}
+
+/* ---------- 下拉面板（portal 挂 body 层，跟随 html 皮肤属性） ---------- */
+html[data-swr-skin="skyroom"] .swr-dd-portal {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__head,
+html[data-swr-skin="skyroom"] .swr-dd-portal__headl {
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__opt {
+    background: transparent !important;
+    color: var(--swr-ink) !important;
+    border: none !important;
+    border-radius: 3px !important;
+    font-weight: 600 !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__opt:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__opt.is-cur,
+html[data-swr-skin="skyroom"] .swr-dd-portal__cur {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+}
+
+/* ---------- 输入框（读书笔记目录等） ---------- */
+html[data-swr-skin="skyroom"] .swr-input {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 600 !important;
+}
+html[data-swr-skin="skyroom"] .swr-input::placeholder {
+    color: rgba(20, 20, 20, 0.4) !important;
+}
+html[data-swr-skin="skyroom"] .swr-input:focus {
+    outline: 2px solid var(--swr-rust) !important;
+    outline-offset: 1px;
+}
+
+/* ---------- 分类 pill 与「＋新建分类」按钮 ---------- */
+html[data-swr-skin="skyroom"] .swr-catpill {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-catpill:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-catpill.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-catpill span {
+    background: rgba(20, 20, 20, 0.08) !important;
+    color: var(--swr-ink) !important;
+    border-radius: 3px !important;
+}
+html[data-swr-skin="skyroom"] .swr-catadd {
+    background: var(--swr-rust) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-catadd:hover {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+}
+
+/* ---------- 下拉面板 · 呼吸感修正（黄块不贴边） ---------- */
+html[data-swr-skin="skyroom"] .swr-dd-portal {
+    padding: 6px !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__head {
+    padding: 8px 10px !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__opt {
+    padding: 7px 10px !important;
+}
+html[data-swr-skin="skyroom"] .swr-dd-portal__list {
+    border-top: 2px dashed rgba(20, 20, 20, 0.25) !important;
+    padding-top: 4px !important;
+}
+/* 头部当前值只留文字，不再染黄贴边；黄底只给列表里的整行当前项 */
+html[data-swr-skin="skyroom"] .swr-dd-portal__cur {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* ---------- 纸色芯片（跟随外观/纯白/米黄/护眼/夜间） ---------- */
+html[data-swr-skin="skyroom"] .swr-paperpick button {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-paperpick button i {
+    border: 2px solid var(--swr-ink) !important;
+    box-shadow: none !important;
+    border-radius: 3px !important;
+}
+html[data-swr-skin="skyroom"] .swr-paperpick button:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-paperpick button.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: -1px !important;
+}
+
+/* ---------- 顶栏搜索范围芯片（书名 / 笔记 / 正文）· 同 seg--pill 整合容器款 ---------- */
+html[data-swr-skin="skyroom"] .swr-search__modes {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 2px !important;
+    gap: 2px !important;
+}
+html[data-swr-skin="skyroom"] .swr-search__mode {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+    padding: 3px 10px !important;
+}
+html[data-swr-skin="skyroom"] .swr-search__mode:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-search__mode.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: -1px !important;
+}
+
+/* ---------- 搜索框 · 清除外阴影与聚焦黄 glow ---------- */
+html[data-swr-skin="skyroom"] .swr-search {
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-search:focus-within {
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-search input {
+    box-shadow: none !important;
+}
+
+/* ---------- 书架舞台 · 清除全部模糊阴影（编辑风无柔影） ---------- */
+/* 书卡封面：默认态与悬停态的柔影 */
+html[data-swr-skin="skyroom"] .swr-book__cover {
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__cover:hover {
+    box-shadow: none !important;
+}
+/* 书立封面：悬停态柔影 */
+html[data-swr-skin="skyroom"] .swr-stand__cover:hover,
+html[data-swr-skin="skyroom"] .swr-stand--hero .swr-stand__cover:hover,
+html[data-swr-skin="skyroom"] .swr-stand--side .swr-stand__cover:hover {
+    box-shadow: none !important;
+}
+/* 主推书的书脚接触投影（椭圆模糊影子） */
+html[data-swr-skin="skyroom"] .swr-stand--hero::after,
+html[data-swr-skin="skyroom"] .swr-stand--side::after {
+    display: none !important;
+}
+/* 侧边书立的台面投影 */
+html[data-swr-skin="skyroom"] .swr-stand--side {
+    padding-bottom: 8px !important;
+}
+/* 封面书脊高光压淡，避免在描边内形成额外暗带 */
+html[data-swr-skin="skyroom"] .swr-stand__spine {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 4%, rgba(0, 0, 0, 0.10) 5%, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0.06) 100%) !important;
+}
+
+
+/* ---------- 书架书卡 · 信息区重排（封面通贯两行，按钮行收在封面高度内） ---------- */
+html[data-swr-skin="skyroom"] .swr-book {
+    display: grid !important;
+    grid-template-columns: 96px 1fr !important;
+    grid-template-rows: 1fr auto !important;
+    column-gap: 12px !important;
+    align-items: stretch !important;
+}
+html[data-swr-skin="skyroom"] .swr-book > .swr-book__cover {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    align-self: start !important;
+}
+html[data-swr-skin="skyroom"] .swr-book > .swr-book__meta {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    gap: 3px !important;
+}
+html[data-swr-skin="skyroom"] .swr-book > .swr-book__act {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    gap: 8px !important;
+}
+/* 「继续读」按钮拉通按钮行，more 固定右侧 */
+html[data-swr-skin="skyroom"] .swr-book__act .swr-pillbtn {
+    flex: 1 !important;
+    justify-content: center !important;
+}
+/* 进度条拉通信息列 */
+html[data-swr-skin="skyroom"] .swr-book__bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 5px !important;
+    border-radius: 0 !important;
+}
+
+
+/* ---------- 书名悬浮滚动（跑马灯显示全名） ---------- */
+html[data-swr-skin="skyroom"] .swr-book__title {
+    text-overflow: clip !important;
+}
+html[data-swr-skin="skyroom"] .swr-book__title > span {
+    display: inline-block;
+}
+/* 悬浮：单次滚到末尾停住；移开：动画移除，立即回到首字 */
+html[data-swr-skin="skyroom"] .swr-book__title:hover > span {
+    animation: swr-title-scroll 6s ease-in-out forwards;
+}
+@keyframes swr-title-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(var(--swr-shift, 0px)); }
+}
+
+/* ---------- 侧边书立状态牌 · 从封面内移到封面下方（编辑风小标牌） ---------- */
+html[data-swr-skin="skyroom"] .swr-stand--side {
+    padding-bottom: 34px !important;
+}
+html[data-swr-skin="skyroom"] .swr-stand__cap {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 6px auto 0 !important;
+    padding: 2px 9px !important;
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+}
+
+/* ---------- 封面边框统一：有封面书补内框，与无封面书（双层边框）同粗 ---------- */
+html[data-swr-skin="skyroom"] .swr-stand__cover > img,
+html[data-swr-skin="skyroom"] .swr-book__cover > img {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* ============================================================
+   阅读复盘弹窗 · 编辑风统一
+   视觉语言：奶油白卡 + 炭黑描边 + 芥末黄/赭红强调 + 无渐变无玻璃
+   ============================================================ */
+/* 容器与顶部 hero 区 */
+html[data-swr-skin="skyroom"] .swr-rev {
+    background: var(--swr-cream) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-hero {
+    background: transparent !important;
+    border-bottom: 2px solid var(--swr-ink) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-eyebrow {
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-eyebrow b,
+html[data-swr-skin="skyroom"] .swr-rev-eyebrow strong {
+    color: var(--swr-rust) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-title,
+html[data-swr-skin="skyroom"] .swr-rev-card__titles,
+html[data-swr-skin="skyroom"] .swr-rev-card__meta {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-title {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+}
+/* 时间范围切换芯片 */
+html[data-swr-skin="skyroom"] .swr-rev-tabs {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    padding: 2px !important;
+    gap: 2px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-tabs button {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-tabs button:hover {
+    background: var(--swr-sand) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-tabs button.is-on,
+html[data-swr-skin="skyroom"] .swr-rev-tabs button.is-cur {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: -1px !important;
+}
+/* 关闭按钮 */
+html[data-swr-skin="skyroom"] .swr-rev-close {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-close:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+/* 统计卡（bento）：渐变玻璃 → 奶油白描边卡 */
+html[data-swr-skin="skyroom"] .swr-rev-card,
+html[data-swr-skin="skyroom"] .swr-rev-bento > * {
+    background: var(--swr-cream) !important;
+    background-image: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__lbl,
+html[data-swr-skin="skyroom"] .swr-rev-metric__sub,
+html[data-swr-skin="skyroom"] .swr-rev-card__head,
+html[data-swr-skin="skyroom"] .swr-rev-muted {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__sub,
+html[data-swr-skin="skyroom"] .swr-rev-card__meta {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__val {
+    font-family: var(--swr-font-display) !important;
+    font-weight: 900 !important;
+    color: var(--swr-ink) !important;
+}
+/* 今日目标卡：芥末黄强调 */
+html[data-swr-skin="skyroom"] .swr-rev-goal {
+    background: var(--swr-yellow) !important;
+    background-image: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-goal__lbl,
+html[data-swr-skin="skyroom"] .swr-rev-goal__txt,
+html[data-swr-skin="skyroom"] .swr-rev-goal__val {
+    color: var(--swr-ink) !important;
+}
+/* 底栏与导出按钮 */
+html[data-swr-skin="skyroom"] .swr-rev-foot {
+    border-top: 2px solid var(--swr-ink) !important;
+    background: transparent !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-export {
+    background: var(--swr-yellow) !important;
+    background-image: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+    font-weight: 800 !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-export:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+/* 口味环图 / 分类列表 */
+html[data-swr-skin="skyroom"] .swr-rev-donutwrap,
+html[data-swr-skin="skyroom"] .swr-rev-catlist {
+    background: transparent !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-donut__center {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-catitem {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-catitem:hover {
+    background: var(--swr-sand) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-catitem__name,
+html[data-swr-skin="skyroom"] .swr-rev-catitem__val {
+    color: var(--swr-ink) !important;
+}
+/* 最近在读书卡与金句墙 */
+html[data-swr-skin="skyroom"] .swr-rev-rcard,
+html[data-swr-skin="skyroom"] .swr-rev-quote,
+html[data-swr-skin="skyroom"] .swr-rev-witem {
+    background: var(--swr-cream) !important;
+    background-image: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-rcard__title,
+html[data-swr-skin="skyroom"] .swr-rev-rcard__meta,
+html[data-swr-skin="skyroom"] .swr-rev-quote__txt,
+html[data-swr-skin="skyroom"] .swr-rev-quote__note,
+html[data-swr-skin="skyroom"] .swr-rev-quote__foot,
+html[data-swr-skin="skyroom"] .swr-rev-witem__title,
+html[data-swr-skin="skyroom"] .swr-rev-witem__sub {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-quote__note {
+    background: var(--swr-sand) !important;
+    border-left: 3px solid var(--swr-rust) !important;
+    border-radius: 2px !important;
+    padding: 6px 10px !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-rev-quote__note {
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    border-left-color: var(--swr-yellow) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-rcard__go {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+/* 星期柱状图与提示 */
+html[data-swr-skin="skyroom"] .swr-rev-wdhead,
+html[data-swr-skin="skyroom"] .swr-rev-htip,
+html[data-swr-skin="skyroom"] .swr-rev-status,
+html[data-swr-skin="skyroom"] .swr-rev-insight {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-wdcol__track {
+    background: rgba(20, 20, 20, 0.08) !important;
+    border-radius: 0 !important;
+}
+/* 16 周阅读热力图 */
+html[data-swr-skin="skyroom"] .swr-hm {
+    background: var(--swr-cream) !important;
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__days,
+html[data-swr-skin="skyroom"] .swr-hm__m,
+html[data-swr-skin="skyroom"] .swr-hm__legend {
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell {
+    border-radius: 2px !important;
+    background: var(--swr-sand) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swr-ink) 28%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell.is-future {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell--1 {
+    background: color-mix(in srgb, var(--swr-accent) 28%, var(--swr-cream)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swr-ink) 38%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell--2 {
+    background: color-mix(in srgb, var(--swr-accent) 52%, var(--swr-cream)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swr-ink) 48%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell--3 {
+    background: color-mix(in srgb, var(--swr-accent) 76%, var(--swr-cream)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swr-ink) 62%, transparent) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell--4 {
+    background: var(--swr-accent) !important;
+    box-shadow: inset 0 0 0 1px var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-hm__cell.is-today {
+    box-shadow: 0 0 0 1.5px var(--swr-cream), 0 0 0 3px var(--swr-ink) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm {
+    background: var(--swr-editorial-dark-card, #332e27) !important;
+    border-color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__days,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__m,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__legend {
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__cell {
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swr-cream) 24%, transparent) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__cell.is-future {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-hm__cell.is-today {
+    box-shadow: 0 0 0 1.5px var(--swr-editorial-dark-card, #332e27), 0 0 0 3px var(--swr-yellow) !important;
+}
+/* 书架底部批量操作栏 */
+html[data-swr-skin="skyroom"] .swr-batchbar {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    background: var(--swr-cream) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-batchbar__count {
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-batchbar {
+    background: var(--swr-editorial-dark-card, #332e27) !important;
+    border-color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-batchbar__count {
+    color: var(--swr-cream) !important;
+}
+
+/* ---------- 复盘 · 统计卡 metric 系列（漏网补齐） ---------- */
+html[data-swr-skin="skyroom"] .swr-rev-metric {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metrics {
+    background: transparent !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__lbl {
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__val {
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-metric__sub {
+    color: var(--swr-text-3) !important;
+}
+
+/* ---------- 复盘 · 今日目标进度环放大 ---------- */
+html[data-swr-skin="skyroom"] .swr-rev-ring {
+    width: 64px !important;
+    height: 64px !important;
+}
+
+/* ---------- 复盘 · 在读墙呼吸感 ---------- */
+html[data-swr-skin="skyroom"] .swr-rev-wall {
+    gap: 20px 16px !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-witem {
+    gap: 9px !important;
+    padding: 8px !important;
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-witem__cov {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-witem__title {
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-witem__sub {
+    margin-top: 2px !important;
+    color: var(--swr-text-3) !important;
+}
+/* 复盘 · 阅毕画廊空状态与「继续攻读」按钮 */
+html[data-swr-skin="skyroom"] .swr-rev-empty {
+    background: transparent !important;
+    border: 1.5px dashed color-mix(in srgb, var(--swr-ink) 45%, transparent) !important;
+    border-radius: 4px !important;
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-empty__btn {
+    background: var(--swr-yellow) !important;
+    background-image: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 4px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 800 !important;
+    padding: 6px 14px !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+html[data-swr-skin="skyroom"] .swr-rev-empty__btn:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+
+
+/* ---------- 生成封面：选过默认封面色的书尊重所选色板渐变 ---------- */
+html[data-swr-skin="skyroom"] .swr-cover.swr-cover--paled {
+    background: var(--cov-a, #4b55c8) !important;
+}
+html[data-swr-skin="skyroom"] .swr-cover.swr-cover--paled .swr-cover__kicker,
+html[data-swr-skin="skyroom"] .swr-cover.swr-cover--paled .swr-cover__title,
+html[data-swr-skin="skyroom"] .swr-cover.swr-cover--paled .swr-cover__author {
+    color: rgba(255, 246, 232, 0.92) !important;
+    text-shadow: none !important;
+}
+
+/* ---------- 编辑书籍信息 · 分类/状态 pill 与色板 ---------- */
+html[data-swr-skin="skyroom"] .swr-bookedit__pill {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    color: var(--swr-ink) !important;
+    font-family: var(--swr-font-body) !important;
+    font-weight: 700 !important;
+}
+html[data-swr-skin="skyroom"] .swr-bookedit__pill:hover {
+    background: var(--swr-sand) !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-bookedit__pill.is-on {
+    background: var(--swr-yellow) !important;
+    color: var(--swr-ink) !important;
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: -1px !important;
+}
+html[data-swr-skin="skyroom"] .swr-bookedit__swatch {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-bookedit__swatch:hover {
+    transform: scale(1.12);
+}
+html[data-swr-skin="skyroom"] .swr-bookedit__swatch.is-on {
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: 2px !important;
+}
+
+/* ---------- 全部颜色选择组件 · 统一「炭黑描边色徽」风格 ---------- */
+/* 划线颜色点（选中文字工具条）：去立体阴影，纯色徽章 */
+html[data-swr-skin="skyroom"] .swr-selbar__dot {
+    box-shadow: none !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 50% !important;
+}
+html[data-swr-skin="skyroom"] .swr-selbar__dot:hover {
+    outline: 2px solid var(--swr-ink) !important;
+    outline-offset: 2px !important;
+}
+/* 强调色选择器（分类/合集弹窗）：原生 color input 徽章化 */
+html[data-swr-skin="skyroom"] .swr-colorpick input[type="color"] {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-colorpick__tx b {
+    color: var(--swr-ink) !important;
+    font-weight: 800 !important;
+}
+html[data-swr-skin="skyroom"] .swr-colorpick__tx span {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-colorpick code {
+    color: var(--swr-ink) !important;
+}
+
+/* ---------- 快速外观弹窗 · 文字与按钮在奶油白底上可读 ---------- */
+html[data-swr-skin="skyroom"] .swr-modal--look .swr-modal__title {
+    color: var(--swr-ink) !important;
+    font-weight: 900 !important;
+}
+html[data-swr-skin="skyroom"] .swr-modal--look .swr-modal__sub {
+    color: var(--swr-text-3) !important;
+}
+html[data-swr-skin="skyroom"] .swr-modal--look .swr-look__label {
+    color: var(--swr-ink) !important;
+    font-weight: 700 !important;
+}
+/* 头部图标：芥末黄徽章 */
+html[data-swr-skin="skyroom"] .swr-modal--look .swr-setcard__ico {
+    background: var(--swr-yellow) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+/* 关闭按钮 */
+html[data-swr-skin="skyroom"] .swr-modal__box {
+    border: 3px solid var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-modal__x {
+    background: var(--swr-cream) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-modal__x:hover {
+    background: var(--swr-rust) !important;
+    color: var(--swr-cream) !important;
+}
+/* 书籍详情与书评弹窗 */
+html[data-swr-skin="skyroom"] .swr-detail__cover {
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+}
+html[data-swr-skin="skyroom"] .swr-detail__stats {
+    background: var(--swr-sand) !important;
+    border: 2px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 600;
+}
+html[data-swr-skin="skyroom"] .swr-detail__desc,
+html[data-swr-skin="skyroom"] .swr-detail__mk {
+    background: var(--swr-sand) !important;
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+}
+html[data-swr-skin="skyroom"] .swr-detail__tag {
+    background: var(--swr-cream) !important;
+    border: 1.5px solid var(--swr-ink) !important;
+    border-radius: 3px !important;
+    color: var(--swr-ink) !important;
+    font-weight: 700;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-modal__box {
+    border: 3px solid var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-modal__x {
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    border-color: var(--swr-cream) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__cover {
+    border-color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__stats,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__desc,
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__mk {
+    background: var(--swr-editorial-dark-soft, #463d32) !important;
+    border-color: var(--swr-cream) !important;
+    color: var(--swr-cream) !important;
+}
+html[data-swr-dark="1"][data-swr-skin="skyroom"] .swr-detail__tag {
+    background: var(--swr-editorial-dark-card, #332e27) !important;
+    border-color: var(--swr-cream) !important;
+    color: var(--swr-cream) !important;
+}
+/* 头部噪点纹理在浅底上显脏，去掉 */
+html[data-swr-skin="skyroom"] .swr-modal--look::before {
+    display: none !important;
+}
+
+/* 窄页签、弹窗及长标题 */
+
+.swr-searchpop,
+.swr-typepop {
+    max-width: calc(100% - 24px);
+}
+
+.swr-typepop {
+    max-height: calc(100% - 86px);
+    overflow-y: auto;
+}
+
+.swr-detail,
+.swr-detail__right,
+.swr-rev-card,
+.swr-rev-rcard,
+.swr-rev-quote {
+    min-width: 0;
+}
+
+.swr-detail__right,
+.swr-rev-quote__txt,
+.swr-rev-quote__note {
+    overflow-wrap: anywhere;
+}
+
+.swr-rev-hero__id {
+    max-width: 100%;
+}
+
+.swr-rev-hero__acts,
+.swr-rev-foot,
+.swr-modal__box:has(> .swr-detail) > .swr-modal__foot,
+.swr-modal__box:has(> .swr-detail) > .swr-modal__foot .swr-bookedit__fbtns {
+    flex-wrap: wrap;
+}
+
+.swr-modal__box:has(> .swr-detail) > .swr-modal__foot .swr-bookedit__fbtns {
+    min-width: 0;
+}
+
+@container (max-width: 980px) {
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead {
+        inset-inline: 8px;
+        width: auto;
+        transform: translateY(-10px);
+        z-index: 44;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader:is(.is-head-on, .is-head-pin, .swr-reader--pdf-fallback) .swr-rhead {
+        transform: none;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead::before {
+        left: 0;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle="mist"] .swr-rfoot {
+        right: 8px;
+    }
+
+    .swr-root[data-page="reader"] :is(.swr-toc, .swr-marks) {
+        top: var(--swr-reader-pop-top, 64px);
+        bottom: 64px;
+        max-width: calc(100% - 32px);
+        z-index: 34;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader:has(.swr-toc:not(.is-closed)):has(.swr-marks:not(.is-closed)) :is(.swr-toc, .swr-marks) {
+        max-width: calc(50% - 20px);
+    }
+}
+
+@container (max-width: 760px) {
+    .swr-topbar .swr-search {
+        order: 9;
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .swr-topbar .swr-search input {
+        flex-basis: 0;
+    }
+
+    .swr-navseg__btn {
+        padding-inline: clamp(3px, 1cqw, 7px);
+    }
+
+    .swr-searchpop,
+    .swr-typepop {
+        top: var(--swr-reader-pop-top, 62px);
+        right: 12px;
+    }
+
+    .swr-typepop {
+        max-height: calc(100% - var(--swr-reader-pop-top, 62px) - 14px);
+    }
+
+}
+
+@container (max-width: 700px) {
+    .swr-reader:has(.swr-rsearch:not([hidden])) {
+        --swr-reader-pop-top: 94px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-auto-rows: minmax(34px, auto);
+        top: 6px;
+        height: auto;
+        padding: 3px 6px;
+        gap: 4px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__left {
+        max-width: none;
+        min-width: 0;
+        padding: 0;
+        gap: 4px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__titles {
+        position: static;
+        min-width: 0;
+        max-width: none;
+        padding: 0;
+        transform: none;
+        opacity: 1;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__titles::before,
+    .swr-rhead__spacer {
+        display: none;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rsearch:not([hidden]) {
+        position: static;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+        max-width: none;
+        transform: none;
+        margin: 0;
+    }
+
+    .swr-rsearch input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .swr-rsearch__x {
+        flex: none;
+    }
+
+    .swr-rhead__tools {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@container (max-width: 440px) {
+    .swr-settings .swr-field {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .swr-settings .swr-field__ctl {
+        max-width: 100%;
+    }
+
+    .swr-settings .swr-field__ctl > .swr-seg--pill {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__back {
+        padding-inline: 5px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__sub {
+        display: none;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead .swr-seg > .swr-ibtn,
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rhead__toc {
+        width: 28px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rfoot {
+        padding-inline: 8px;
+        gap: 5px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rfoot__btn {
+        padding-inline: 5px;
+        gap: 2px;
+    }
+
+    .swr-root[data-page="reader"] .swr-reader[data-barstyle] .swr-rfoot__pct {
+        min-width: 32px;
+        padding-inline: 3px;
+    }
+}
+
+@container (max-width: 380px) {
+    .swr-rhead__back span {
+        display: none;
+    }
+}
+
+@media (max-width: 540px) {
+    .swr-detail {
+        padding: 10px 2px;
+    }
+
+    .swr-rev-hero,
+    .swr-rev-body,
+    .swr-rev-foot {
+        padding: 12px 14px;
+    }
+
+    .swr-rev-hero__acts {
+        gap: 6px;
+    }
+
+    .swr-rev-tabs {
+        flex-wrap: wrap;
+    }
+
+    .swr-rev-tabs button {
+        padding-inline: 7px;
+    }
+
+    .swr-rev-reading,
+    .swr-rev-quotes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-height: 540px) {
+    .swr-modal__box--review {
+        overflow-y: auto;
+    }
+
+    .swr-rev {
+        flex: none;
+        max-height: none;
+    }
+
+    .swr-rev-body {
+        overflow: visible;
+    }
+}
+
+/* ================================================================== *
+ * 整体风格：光影玻璃风（data-swr-skin="glass"）
+ * 高级感大范围色块底层 + 悬浮胶囊顶栏 + 3D 悬浮玻璃焦点卡 + 玻璃画廊立架
+ * ================================================================== */
+
+html[data-swr-skin="glass"] {
+    --swr-accent: var(--swr-glass-accent, #3f4bb8);
+    --swr-accent-2: var(--swr-glass-accent-2, #727ee3);
+    --swr-brand-deep: var(--swr-glass-deep, #262f85);
+    --swr-accent-soft: color-mix(in srgb, var(--swr-accent) 12%, transparent);
+    --swr-accent-soft-2: color-mix(in srgb, var(--swr-accent) 7%, transparent);
+    --swr-bg: var(--swr-glass-bg, #eef1f9);
+    --swr-text: #1b203a;
+    --swr-text-2: #4e5575;
+    --swr-text-3: #6e7696;
+    --swr-text-4: #8d95b0;
+    --swr-line: rgba(27, 32, 58, 0.08);
+    --swr-line-2: rgba(27, 32, 58, 0.12);
+    --swr-track: rgba(27, 32, 58, 0.09);
+    --swr-glass-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.40) 100%);
+    --swr-glass-rim: rgba(255, 255, 255, 0.86);
+    --swr-glass-pill: rgba(255, 255, 255, 0.52);
+    --swr-glass-pill-rim: rgba(255, 255, 255, 0.80);
+    --swr-glass-hover: rgba(255, 255, 255, 0.54);
+    --swr-glass-shadow-card: 0 28px 54px -16px color-mix(in srgb, var(--swr-glass-deep, #262f85) 40%, transparent);
+    --swr-glass-shadow-hover: 0 38px 66px -14px color-mix(in srgb, var(--swr-glass-deep, #262f85) 52%, transparent);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] {
+    --swr-bg: var(--swr-glass-bg, #0d111f);
+    --swr-text: #eef1f8;
+    --swr-text-2: #b8c1d6;
+    --swr-text-3: #909ab4;
+    --swr-text-4: #747e98;
+    --swr-line: rgba(255, 255, 255, 0.10);
+    --swr-line-2: rgba(255, 255, 255, 0.15);
+    --swr-track: rgba(255, 255, 255, 0.13);
+    --swr-glass-sheet: linear-gradient(180deg, rgba(20, 26, 46, 0.60) 0%, rgba(13, 17, 32, 0.74) 100%);
+    --swr-glass-rim: rgba(255, 255, 255, 0.16);
+    --swr-glass-pill: rgba(255, 255, 255, 0.08);
+    --swr-glass-pill-rim: rgba(255, 255, 255, 0.16);
+    --swr-glass-hover: rgba(255, 255, 255, 0.09);
+    --swr-glass-shadow-card: 0 28px 54px -16px rgba(0, 0, 0, 0.56);
+    --swr-glass-shadow-hover: 0 38px 66px -14px rgba(0, 0, 0, 0.68);
+}
+
+html[data-swr-skin="glass"] .swr-root {
+    position: relative;
+    overflow: hidden;
+    background: var(--swr-glass-bg, #eef1f9);
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-page {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    padding: 10px 24px 0;
+}
+
+html[data-swr-skin="glass"] .swr-panel,
+html[data-swr-skin="glass"] .swr-body {
+    background: transparent;
+}
+
+/* ---------- 底层高级感大范围色块 ---------- */
+.swr-glass-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--swr-glass-bg, #eef1f9);
+    transition: background 0.45s ease;
+}
+
+.swr-gb {
+    position: absolute;
+    will-change: transform;
+    transition: background 0.55s ease, opacity 0.45s ease;
+}
+
+.swr-gb--1 {
+    width: 68%;
+    height: 64%;
+    top: -16%;
+    right: -12%;
+    border-radius: 44% 56% 62% 38% / 48% 42% 58% 52%;
+    background: radial-gradient(circle at 38% 45%, var(--swr-glass-b1, #7b89e0) 0%, transparent 74%);
+    filter: blur(48px);
+    opacity: 0.74;
+    animation: swr-glass-drift-1 11.5s ease-in-out infinite alternate;
+}
+
+.swr-gb--2 {
+    width: 60%;
+    height: 70%;
+    top: 6%;
+    left: -18%;
+    border-radius: 52% 48% 40% 60% / 55% 45% 55% 45%;
+    background: radial-gradient(circle at 55% 45%, var(--swr-glass-b2, #b5c3f2) 0%, transparent 72%);
+    filter: blur(52px);
+    opacity: 0.82;
+    animation: swr-glass-drift-2 13.5s ease-in-out infinite alternate;
+}
+
+.swr-gb--3 {
+    width: 66%;
+    height: 60%;
+    bottom: -18%;
+    left: 14%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--swr-glass-b3, #e9d9c8) 0%, transparent 70%);
+    filter: blur(50px);
+    opacity: 0.92;
+    animation: swr-glass-drift-3 15.5s ease-in-out infinite alternate;
+}
+
+.swr-gb--4 {
+    width: 54%;
+    height: 58%;
+    bottom: -14%;
+    right: -10%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 45%, var(--swr-glass-b1, #7b89e0) 0%, var(--swr-glass-b4, #c6cdf5) 48%, transparent 76%);
+    filter: blur(52px);
+    opacity: 0.68;
+    animation: swr-glass-drift-4 12.5s ease-in-out infinite alternate;
+}
+
+.swr-gb-plane {
+    position: absolute;
+    width: 128%;
+    height: 48%;
+    top: 34%;
+    left: -14%;
+    transform: rotate(-7deg);
+    background: linear-gradient(90deg, transparent 0%, var(--swr-glass-b4, #c6cdf5) 34%, var(--swr-glass-b1, #7b89e0) 70%, transparent 100%);
+    opacity: 0.32;
+    filter: blur(26px);
+    will-change: transform;
+    animation: swr-glass-plane-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes swr-glass-drift-1 {
+    0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
+    35%  { transform: translate3d(-22%, 14%, 0) scale(1.18) rotate(16deg); }
+    70%  { transform: translate3d(-8%, 24%, 0) scale(0.92) rotate(-10deg); }
+    100% { transform: translate3d(14%, 18%, 0) scale(1.12) rotate(-16deg); }
+}
+
+@keyframes swr-glass-drift-2 {
+    0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
+    35%  { transform: translate3d(24%, -12%, 0) scale(1.16) rotate(-18deg); }
+    70%  { transform: translate3d(16%, 18%, 0) scale(0.90) rotate(12deg); }
+    100% { transform: translate3d(6%, -16%, 0) scale(1.14) rotate(15deg); }
+}
+
+@keyframes swr-glass-drift-3 {
+    0%   { transform: translate3d(0%, 0%, 0) scale(1); }
+    35%  { transform: translate3d(-20%, -18%, 0) scale(1.20); }
+    70%  { transform: translate3d(18%, -10%, 0) scale(0.92); }
+    100% { transform: translate3d(24%, -20%, 0) scale(1.14); }
+}
+
+@keyframes swr-glass-drift-4 {
+    0%   { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
+    35%  { transform: translate3d(-18%, -22%, 0) scale(1.18) rotate(-15deg); }
+    70%  { transform: translate3d(12%, -14%, 0) scale(0.92) rotate(14deg); }
+    100% { transform: translate3d(-10%, 10%, 0) scale(1.12) rotate(18deg); }
+}
+
+@keyframes swr-glass-plane-drift {
+    0%   { transform: translate3d(-8%, -6%, 0) rotate(-9deg) scaleX(0.98); }
+    50%  { transform: translate3d(11%, 8%, 0) rotate(-2deg) scaleX(1.12); }
+    100% { transform: translate3d(-4%, 12%, 0) rotate(-12deg) scaleX(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swr-gb,
+    .swr-gb-plane {
+        animation: none !important;
+    }
+}
+
+.swr-gb-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-gb--1 { opacity: 0.54; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-gb--2 { opacity: 0.44; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-gb--3 { opacity: 0.34; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-gb--4 { opacity: 0.38; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-gb-plane { opacity: 0.18; }
+
+/* ---------- 1. 顶栏：玻璃宝石徽标 + 悬浮玻璃胶囊导航 ---------- */
+html[data-swr-skin="glass"] .swr-topbar {
+    padding: 18px 24px 12px;
+    gap: 14px;
+}
+
+.swr-brand--glass {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+}
+
+.swr-brand__gem {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--swr-glass-deep, #262f85) 48%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.swr-brand__gem::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 10px;
+    border-top-left-radius: 22px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.swr-brand__gem svg {
+    width: 17px;
+    height: 17px;
+    position: relative;
+    z-index: 1;
+}
+
+.swr-brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.swr-brand__zh {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--swr-text);
+}
+
+.swr-brand__en {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--swr-accent);
+    opacity: 0.82;
+    margin-top: 2px;
+}
+
+html[data-swr-skin="glass"] .swr-navseg {
+    padding: 4px;
+    gap: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(22px) saturate(1.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px -12px rgba(24, 34, 80, 0.16);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-navseg {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+html[data-swr-skin="glass"] .swr-navseg__dot {
+    display: none;
+}
+
+html[data-swr-skin="glass"] .swr-navseg__btn {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--swr-text-2);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+html[data-swr-skin="glass"] .swr-navseg__btn:hover {
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-navseg__btn.is-on {
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--swr-glass-deep, #262f85);
+    font-weight: 700;
+    box-shadow: 0 4px 12px -4px rgba(30, 40, 100, 0.22);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-navseg__btn.is-on {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+html[data-swr-skin="glass"] .swr-search {
+    background: var(--swr-glass-pill);
+    backdrop-filter: blur(20px) saturate(1.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid var(--swr-glass-pill-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 8px 20px -10px rgba(20, 30, 70, 0.12);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-search {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html[data-swr-skin="glass"] .swr-pill {
+    border: 1px solid var(--swr-glass-pill-rim);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 100%);
+    backdrop-filter: blur(20px) saturate(1.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    color: var(--swr-glass-control, #27307c);
+    font-weight: 600;
+    box-shadow: 0 10px 22px -10px rgba(20, 30, 70, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pill {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+html[data-swr-skin="glass"] .swr-ibtn--ghost:hover {
+    background: var(--swr-glass-pill);
+    border-color: var(--swr-glass-pill-rim);
+    color: var(--swr-accent);
+}
+
+/* ---------- 2. 上半舞台：呼吸胶囊 + 液态进度管 + 3D 悬浮玻璃焦点卡 + 亚克力展架 ---------- */
+html[data-swr-skin="glass"] .swr-stage {
+    min-height: 368px;
+    padding: 16px 28px 30px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"] .swr-stage--glass .swr-stage__copy {
+    flex: 0 1 40%;
+    min-width: 240px;
+    max-width: 410px;
+    gap: 13px;
+}
+
+.swr-kicker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.54);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--swr-accent);
+    box-shadow: 0 6px 16px -8px rgba(30, 40, 100, 0.16);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-kicker-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--swr-glass-control, #d9e0ff);
+}
+
+.swr-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--swr-accent);
+    box-shadow: 0 0 0 3px var(--swr-accent-soft);
+}
+
+html[data-swr-skin="glass"] .swr-stage__title {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 40px;
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--swr-text);
+}
+
+.swr-liquid-prog {
+    width: min(290px, 100%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.swr-liquid-tube {
+    flex: 1;
+    height: 10px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 3px rgba(24, 34, 80, 0.12);
+    overflow: hidden;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-liquid-tube {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.swr-liquid-tube i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--swr-glass-grad-1, #4e5acc), var(--swr-glass-grad-2, #8792ee));
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    transition: width 0.35s ease;
+}
+
+.swr-liquid-pct {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--swr-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-liquid-pct {
+    color: var(--swr-glass-control, #d9e0ff);
+}
+
+.swr-stage__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.swr-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 24px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--swr-glass-deep, #262f85) 52%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+    transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.swr-cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -10px color-mix(in srgb, var(--swr-glass-deep, #262f85) 62%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+}
+
+.swr-cta-ghost {
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--swr-glass-pill-rim);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.46);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--swr-text-2);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.swr-cta-ghost:hover {
+    color: var(--swr-accent);
+    background: rgba(255, 255, 255, 0.74);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-cta-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--swr-text-2);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-cta-ghost:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+.swr-metrics {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--swr-line);
+    cursor: pointer;
+}
+
+.swr-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.swr-metric__val {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--swr-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.swr-metric__lbl {
+    font-size: 11px;
+    color: var(--swr-text-3);
+}
+
+.swr-metric-sep {
+    width: 1px;
+    height: 22px;
+    background: var(--swr-line);
+}
+
+/* 3D 悬浮玻璃焦点卡 */
+html[data-swr-skin="glass"] .swr-stage--glass .swr-stage__books {
+    gap: 24px;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+
+.u3d-parent {
+    width: 266px;
+    height: 314px;
+    perspective: 1200px;
+    flex: none;
+}
+
+.u3d-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 38px;
+    background: linear-gradient(140deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
+    box-shadow: var(--swr-glass-shadow-card), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+}
+
+.u3d-parent:hover .u3d-card {
+    transform: rotate3d(1, -1, 0, 22deg);
+    box-shadow: var(--swr-glass-shadow-hover), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+
+.u3d-glass {
+    position: absolute;
+    inset: 9px;
+    border-radius: 30px;
+    border-top-left-radius: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.16) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.52);
+    border-left: 1px solid rgba(255, 255, 255, 0.45);
+    transform: translate3d(0, 0, 28px);
+    pointer-events: none;
+}
+
+.u3d-circles {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+}
+
+.u3d-circle {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.17);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.u3d-c1 { width: 140px; top: 8px; left: 8px; transform: translate3d(0, 0, 20px); }
+.u3d-c2 { width: 110px; top: 10px; left: 10px; transform: translate3d(0, 0, 36px); transition-delay: 0.08s; }
+.u3d-c3 { width: 82px; top: 12px; left: 12px; transform: translate3d(0, 0, 52px); transition-delay: 0.16s; }
+.u3d-c4 { width: 56px; top: 14px; left: 14px; transform: translate3d(0, 0, 68px); transition-delay: 0.24s; }
+.u3d-c5 {
+    width: 36px;
+    top: 16px;
+    left: 16px;
+    transform: translate3d(0, 0, 84px);
+    transition-delay: 0.30s;
+    background: rgba(255, 255, 255, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+
+.u3d-parent:hover .u3d-c2 { transform: translate3d(0, 0, 56px); }
+.u3d-parent:hover .u3d-c3 { transform: translate3d(0, 0, 76px); }
+.u3d-parent:hover .u3d-c4 { transform: translate3d(0, 0, 96px); }
+.u3d-parent:hover .u3d-c5 { transform: translate3d(0, 0, 114px); }
+
+.u3d-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translate3d(0, 0, 32px);
+    transform-style: preserve-3d;
+}
+
+.u3d-top-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.u3d-pct-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.u3d-book-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+    transform-style: preserve-3d;
+}
+
+.u3d-mini-cover {
+    width: 80px;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    flex: none;
+    box-shadow: 8px 14px 24px rgba(15, 20, 60, 0.34);
+    transform: translate3d(0, 0, 22px);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.u3d-mini-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.u3d-parent:hover .u3d-mini-cover {
+    transform: translate3d(0, -4px, 44px);
+}
+
+.u3d-book-text {
+    color: #ffffff;
+    min-width: 0;
+}
+
+.u3d-book-text b {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 5px;
+}
+
+.u3d-book-text span {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.u3d-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    transform-style: preserve-3d;
+}
+
+.u3d-actions {
+    display: flex;
+    gap: 8px;
+    transform-style: preserve-3d;
+}
+
+.u3d-act-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--swr-glass-deep, #262f85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(15, 20, 60, 0.22);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.12s ease, color 0.12s ease;
+}
+
+.u3d-act-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.u3d-act-btn:nth-child(1) { transition-delay: 0.03s, 0s, 0s; }
+.u3d-act-btn:nth-child(2) { transition-delay: 0.07s, 0s, 0s; }
+.u3d-act-btn:nth-child(3) { transition-delay: 0.11s, 0s, 0s; }
+
+.u3d-parent:hover .u3d-act-btn {
+    transform: translate3d(0, 0, 52px);
+}
+
+.u3d-act-btn:hover {
+    background: var(--swr-glass-deep, #262f85);
+    color: #ffffff;
+}
+
+.u3d-go-link {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.4s ease;
+}
+
+.u3d-parent:hover .u3d-go-link {
+    transform: translate3d(0, 0, 36px);
+}
+
+.u3d-go-link:hover {
+    background: rgba(255, 255, 255, 0.34);
+}
+
+/* 右侧侧立书亚克力玻璃展架 */
+.swr-stand--glass {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+}
+
+.swr-stand__plinth {
+    position: relative;
+    padding: 10px 10px 12px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.16) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 18px 34px -16px rgba(24, 34, 80, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-stand__plinth {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.swr-stand--glass:hover .swr-stand__plinth {
+    transform: translateY(-7px);
+    box-shadow: 0 24px 40px -14px rgba(24, 34, 80, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+html[data-swr-skin="glass"] .swr-stand--glass .swr-stand__cover {
+    position: relative;
+    width: 112px;
+    aspect-ratio: 2 / 3;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 6px 12px 22px -6px rgba(20, 30, 62, 0.32);
+}
+
+.swr-stand__pct {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 3;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 20, 44, 0.48);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+html[data-swr-skin="glass"] .swr-stand--glass .swr-stand__cap {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 132px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--swr-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- 3. 下半书架：整片一体化磨砂玻璃台面 + 玻璃画廊立架 ---------- */
+html[data-swr-skin="glass"] .swr-collection {
+    position: relative;
+    z-index: 2;
+    margin: 4px 8px 0;
+    padding: 30px 34px 48px;
+    border-radius: 36px 36px 0 0;
+    background: var(--swr-glass-sheet);
+    backdrop-filter: blur(36px) saturate(1.75);
+    -webkit-backdrop-filter: blur(36px) saturate(1.75);
+    border-top: 1.5px solid var(--swr-glass-rim);
+    border-left: 1px solid rgba(255, 255, 255, 0.45);
+    border-right: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 -18px 44px -20px rgba(25, 36, 86, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-collection {
+    border-left-color: rgba(255, 255, 255, 0.08);
+    border-right-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -20px 48px -18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-collection::before {
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    top: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), var(--swr-accent-2), rgba(255, 255, 255, 0.95), transparent);
+    pointer-events: none;
+}
+
+html[data-swr-skin="glass"] .swr-collection__head {
+    margin-bottom: 26px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--swr-line);
+}
+
+html[data-swr-skin="glass"] .swr-collection__title {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-catpill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--swr-text-2);
+}
+
+html[data-swr-skin="glass"] .swr-catpill:hover {
+    color: var(--swr-accent);
+}
+
+html[data-swr-skin="glass"] .swr-catpill.is-on {
+    background: rgba(255, 255, 255, 0.76);
+    border-color: rgba(255, 255, 255, 0.92);
+    color: var(--swr-glass-deep, #262f85);
+    font-weight: 700;
+    box-shadow: 0 4px 12px -4px rgba(30, 40, 100, 0.16);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-catpill.is-on {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+/* 玻璃画廊立架网格 */
+html[data-swr-skin="glass"] .swr-books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+    gap: 30px 24px;
+}
+
+html[data-swr-skin="glass"] .swr-book--glass {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-swr-skin="glass"] .swr-book--glass:hover {
+    transform: translateY(-5px);
+    background: transparent;
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"] .swr-book--glass.is-selected {
+    background: var(--swr-accent-soft);
+    padding: 6px;
+    margin: -6px;
+}
+
+html[data-swr-skin="glass"] .swr-book--glass .swr-book__chk {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    z-index: 6;
+}
+
+.swr-gal-stage {
+    position: relative;
+    width: 100%;
+    padding: 0 8px 4px;
+    display: flex;
+    justify-content: center;
+}
+
+html[data-swr-skin="glass"] .swr-gal-cover {
+    position: relative;
+    z-index: 2;
+    width: 118px !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 10px 18px 26px -8px rgba(20, 30, 62, 0.34), 2px 4px 8px rgba(20, 30, 62, 0.14);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-swr-skin="glass"] .swr-book--glass:hover .swr-gal-cover {
+    transform: translateY(-4px) rotate(-1.2deg);
+}
+
+.swr-gal-pct {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 3;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 20, 44, 0.48);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.swr-gal-go,
+.swr-gal-more {
+    position: absolute;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.90);
+    color: var(--swr-glass-deep, #262f85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(20, 30, 70, 0.22);
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+    transition: all 0.22s ease;
+}
+
+.swr-gal-go {
+    right: 12px;
+    bottom: 18px;
+}
+
+.swr-gal-more {
+    left: 12px;
+    bottom: 18px;
+}
+
+.swr-gal-go svg,
+.swr-gal-more svg {
+    width: 14px;
+    height: 14px;
+}
+
+html[data-swr-skin="glass"] .swr-book--glass:hover .swr-gal-go,
+html[data-swr-skin="glass"] .swr-book--glass:hover .swr-gal-more {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.swr-gal-go:hover,
+.swr-gal-more:hover {
+    background: var(--swr-accent);
+    color: #ffffff;
+    border-color: var(--swr-accent);
+}
+
+html[data-swr-skin="glass"] .swr-gal-info {
+    width: 100%;
+    padding: 11px 4px 0;
+    gap: 3px;
+}
+
+html[data-swr-skin="glass"] .swr-book--glass .swr-book__title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-book--glass .swr-book__author {
+    font-size: 11.5px;
+    color: var(--swr-text-3);
+}
+
+html[data-swr-skin="glass"] .swr-book--glass .swr-book__bar {
+    margin-top: 5px;
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--swr-track);
+}
+
+html[data-swr-skin="glass"] .swr-book--glass .swr-book__bar i {
+    background: linear-gradient(90deg, var(--swr-accent), var(--swr-accent-2));
+}
+
+/* 系列合集卡在画廊网格中占满两列保持舒展 */
+html[data-swr-skin="glass"] .swr-series {
+    grid-column: span 2;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: var(--swr-glass-pill);
+    border: 1px solid var(--swr-glass-pill-rim);
+}
+
+/* ---------- 4. 笔记页、设置页与批量栏统一磨砂玻璃质感 ---------- */
+html[data-swr-skin="glass"] .swr-setcard,
+html[data-swr-skin="glass"] .swr-note,
+html[data-swr-skin="glass"] .swr-batchbar {
+    background: var(--swr-glass-pill);
+    backdrop-filter: blur(22px) saturate(1.65);
+    -webkit-backdrop-filter: blur(22px) saturate(1.65);
+    border: 1px solid var(--swr-glass-pill-rim);
+    box-shadow: 0 12px 28px -14px rgba(20, 30, 70, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-setcard,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-note,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-batchbar {
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 960px) {
+    html[data-swr-skin="glass"] .swr-stage--glass {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 16px 26px;
+    }
+    html[data-swr-skin="glass"] .swr-stage--glass .swr-stage__copy {
+        max-width: none;
+    }
+    html[data-swr-skin="glass"] .swr-stage--glass .swr-stage__books {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    html[data-swr-skin="glass"] .swr-collection {
+        margin: 4px 0 0;
+        padding: 24px 18px 38px;
+    }
+}
+
+/* ---------- 5. 全站按钮、筛选胶囊、下拉、弹窗与表单控件统一玻璃风 ---------- */
+
+/* 通用浅玻璃按钮（次按钮 / 胶囊按钮 / 工具按钮 / 分类按钮 / 下拉框 / 皮肤标签） */
+html[data-swr-skin="glass"] .swr-btn,
+html[data-swr-skin="glass"] .swr-pillbtn,
+html[data-swr-skin="glass"] .swr-toolpill,
+html[data-swr-skin="glass"] .swr-catadd,
+html[data-swr-skin="glass"] .swr-catpill,
+html[data-swr-skin="glass"] .swr-nfilter__chip,
+html[data-swr-skin="glass"] .swr-dd,
+html[data-swr-skin="glass"] .swr-skin,
+html[data-swr-skin="glass"] .swr-skin-add,
+html[data-swr-skin="glass"] .swr-bookedit__pill,
+html[data-swr-skin="glass"] .swr-bookedit__cbtn,
+html[data-swr-skin="glass"] .swr-rev-export,
+html[data-swr-skin="glass"] .swr-rev-empty__btn,
+html[data-swr-skin="glass"] .swr-pop__btn,
+html[data-swr-skin="glass"] .swr-rhead__modebtn,
+html[data-swr-skin="glass"] .swr-rfoot__btn,
+html[data-swr-skin="glass"] .swr-chapter__btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.34) 100%);
+    backdrop-filter: blur(18px) saturate(1.7);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    color: var(--swr-text-2);
+    box-shadow: 0 6px 16px -8px rgba(24, 34, 80, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-btn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pillbtn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toolpill,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-catadd,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-catpill,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-nfilter__chip,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-dd,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-skin,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-skin-add,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-bookedit__pill,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-bookedit__cbtn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-export,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-empty__btn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pop__btn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rhead__modebtn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rfoot__btn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-chapter__btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--swr-text-2);
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-swr-skin="glass"] .swr-btn:hover,
+html[data-swr-skin="glass"] .swr-pillbtn:hover,
+html[data-swr-skin="glass"] .swr-toolpill:hover,
+html[data-swr-skin="glass"] .swr-catadd:hover,
+html[data-swr-skin="glass"] .swr-catpill:hover,
+html[data-swr-skin="glass"] .swr-nfilter__chip:hover,
+html[data-swr-skin="glass"] .swr-dd:hover,
+html[data-swr-skin="glass"] .swr-skin:hover,
+html[data-swr-skin="glass"] .swr-skin-add:hover,
+html[data-swr-skin="glass"] .swr-bookedit__pill:hover,
+html[data-swr-skin="glass"] .swr-bookedit__cbtn:hover,
+html[data-swr-skin="glass"] .swr-rev-export:hover,
+html[data-swr-skin="glass"] .swr-pop__btn:hover,
+html[data-swr-skin="glass"] .swr-rhead__modebtn:hover,
+html[data-swr-skin="glass"] .swr-rfoot__btn:hover,
+html[data-swr-skin="glass"] .swr-chapter__btn:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.54) 100%);
+    border-color: rgba(255, 255, 255, 0.94);
+    color: var(--swr-accent);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--swr-glass-deep, #262f85) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-btn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pillbtn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toolpill:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-catadd:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-catpill:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-nfilter__chip:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-dd:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-skin:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-skin-add:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-bookedit__pill:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-bookedit__cbtn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-export:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pop__btn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rhead__modebtn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rfoot__btn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-chapter__btn:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.10) 100%);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+}
+
+/* 圆形图标按钮（顶栏复盘/外观、关闭按钮、更多按钮） */
+html[data-swr-skin="glass"] .swr-ibtn,
+html[data-swr-skin="glass"] .swr-modal__x,
+html[data-swr-skin="glass"] .swr-rev-close,
+html[data-swr-skin="glass"] .swr-book__more {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.60) 0%, rgba(255, 255, 255, 0.28) 100%);
+    backdrop-filter: blur(16px) saturate(1.65);
+    -webkit-backdrop-filter: blur(16px) saturate(1.65);
+    border: 1px solid rgba(255, 255, 255, 0.74);
+    color: var(--swr-text-2);
+    box-shadow: 0 6px 14px -8px rgba(24, 34, 80, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-ibtn,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__x,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-close,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-book__more {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-ibtn:hover,
+html[data-swr-skin="glass"] .swr-modal__x:hover,
+html[data-swr-skin="glass"] .swr-rev-close:hover,
+html[data-swr-skin="glass"] .swr-book__more:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.56) 100%);
+    border-color: rgba(255, 255, 255, 0.96);
+    color: var(--swr-accent);
+    transform: translateY(-1px);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-ibtn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__x:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-close:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-book__more:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.10) 100%);
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+}
+
+/* 强调色通透色阶玻璃主按钮 */
+html[data-swr-skin="glass"] .swr-btn--primary,
+html[data-swr-skin="glass"] .swr-cpop__btn--primary,
+html[data-swr-skin="glass"] .swr-detail__savebtn {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--swr-glass-deep, #262f85) 52%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.50);
+}
+
+html[data-swr-skin="glass"] .swr-btn--primary:hover,
+html[data-swr-skin="glass"] .swr-cpop__btn--primary:hover,
+html[data-swr-skin="glass"] .swr-detail__savebtn:hover {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    border-color: rgba(255, 255, 255, 0.65);
+    color: #ffffff;
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -8px color-mix(in srgb, var(--swr-glass-deep, #262f85) 60%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, 0.64);
+}
+
+/* 危险操作玻璃按钮 */
+html[data-swr-skin="glass"] .swr-btn--danger,
+html[data-swr-skin="glass"] .swr-pop__btn--danger {
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.12) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.36);
+    color: #dc2626;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-btn--danger,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pop__btn--danger {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.36);
+}
+
+html[data-swr-skin="glass"] .swr-btn--danger:hover,
+html[data-swr-skin="glass"] .swr-pop__btn--danger:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+    border-color: rgba(255, 255, 255, 0.40);
+    color: #ffffff;
+}
+
+/* 激活态玻璃高亮（皮肤芯片 / 分类胶囊 / 筛选芯片 / 书籍状态标签） */
+html[data-swr-skin="glass"] .swr-skin.is-on,
+html[data-swr-skin="glass"] .swr-nfilter__chip.is-on,
+html[data-swr-skin="glass"] .swr-bookedit__pill.is-on {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--swr-glass-grad-1, #4e5acc) 18%, rgba(255, 255, 255, 0.86)), rgba(255, 255, 255, 0.78));
+    border-color: color-mix(in srgb, var(--swr-accent) 48%, rgba(255, 255, 255, 0.9));
+    color: var(--swr-glass-deep, #262f85);
+    font-weight: 700;
+    box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--swr-glass-deep, #262f85) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-skin.is-on,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-nfilter__chip.is-on,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-bookedit__pill.is-on {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--swr-glass-grad-1, #4e5acc) 36%, rgba(255, 255, 255, 0.14)), rgba(255, 255, 255, 0.12));
+    border-color: color-mix(in srgb, var(--swr-accent-2) 55%, rgba(255, 255, 255, 0.28));
+    color: #ffffff;
+}
+
+/* 搜索范围切换组 + 分段胶囊控件 + 步进器 */
+html[data-swr-skin="glass"] .swr-search__modes,
+html[data-swr-skin="glass"] .swr-seg--pill,
+html[data-swr-skin="glass"] .swr-step,
+html[data-swr-skin="glass"] .swr-mtabs,
+html[data-swr-skin="glass"] .swr-rev-tabs {
+    background: rgba(255, 255, 255, 0.36);
+    backdrop-filter: blur(16px) saturate(1.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.66);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-search__modes,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-seg--pill,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-step,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mtabs,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rev-tabs {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+html[data-swr-skin="glass"] .swr-search__mode.is-on,
+html[data-swr-skin="glass"] .swr-seg--pill button.is-on,
+html[data-swr-skin="glass"] .swr-mtabs button.is-on,
+html[data-swr-skin="glass"] .swr-rev-tabs button.is-on {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc) 0%, var(--swr-glass-grad-2, #8792ee) 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--swr-glass-deep, #262f85) 48%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+html[data-swr-skin="glass"] .swr-step button {
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-step button {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* 弹窗、下拉菜单、右键菜单磨砂玻璃化 */
+html[data-swr-skin="glass"] .swr-modal__box,
+html[data-swr-skin="glass"] .swr-menu,
+html[data-swr-skin="glass"] .swr-dd-portal,
+html[data-swr-skin="glass"] .swr-pop,
+html[data-swr-skin="glass"] .swr-typepop,
+html[data-swr-skin="glass"] .swr-searchpop {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(246, 248, 255, 0.72) 100%);
+    backdrop-filter: blur(32px) saturate(1.85);
+    -webkit-backdrop-filter: blur(32px) saturate(1.85);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 24px 56px -16px rgba(20, 30, 74, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-menu,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-dd-portal,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-pop,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-typepop,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-searchpop {
+    background: linear-gradient(180deg, rgba(24, 30, 52, 0.84) 0%, rgba(15, 20, 38, 0.88) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-book__chk {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 12px rgba(20, 30, 70, 0.18);
+}
+
+html[data-swr-skin="glass"] .swr-book__chk.is-on {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, #4e5acc), var(--swr-glass-grad-2, #8792ee));
+    border-color: rgba(255, 255, 255, 0.65);
+    color: #ffffff;
+}
+
+/* ---------- 6. 阅读状态、收藏、筛选与子页面（solo 视图）全面美化 ---------- */
+
+/* 清除经典版在无书托子页面（阅读状态 / 收藏 / 笔记 / 设置）与舞台上叠的渐变遮罩，让流动底色块保持纯净 */
+html[data-swr-skin="glass"] .swr-root .swr-body::before,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview > .swr-stage::before,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview > .swr-stage::after {
+    display: none !important;
+    background: none !important;
+}
+
+/* 覆盖经典版 [data-divider] .swr-shelfview--solo .swr-collection 的高优先级清空规则，让阅读状态与收藏页拥有完整的悬浮磨砂玻璃大台面 */
+html[data-swr-skin="glass"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview--solo .swr-collection {
+    position: relative;
+    margin: 12px 8px 28px;
+    padding: 30px 34px 44px;
+    border-radius: 32px;
+    background: var(--swr-glass-sheet);
+    backdrop-filter: blur(36px) saturate(1.75);
+    -webkit-backdrop-filter: blur(36px) saturate(1.75);
+    border: 1px solid rgba(255, 255, 255, 0.56);
+    border-top: 1.5px solid var(--swr-glass-rim);
+    box-shadow: 0 22px 48px -20px rgba(25, 36, 86, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.88);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-root .swr-shelfview--solo .swr-collection {
+    border-color: rgba(255, 255, 255, 0.11);
+    border-top-color: var(--swr-glass-rim);
+    box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection::before,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview--solo .swr-collection::before {
+    display: block;
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    top: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), var(--swr-accent-2), rgba(255, 255, 255, 0.95), transparent);
+    pointer-events: none;
+}
+
+/* 阅读状态分组（在读 / 未读 / 想读 / 已读完）：去掉经典虚线和生硬灰框，改为精致玻璃光晕分组 */
+html[data-swr-skin="glass"] .swr-stgroups {
+    gap: 32px;
+}
+
+html[data-swr-skin="glass"] .swr-stgroup + .swr-stgroup {
+    padding-top: 28px;
+    border-top: 1px solid var(--swr-line);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup__head {
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+html[data-swr-skin="glass"] .swr-stgroup__dot {
+    width: 9px;
+    height: 9px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--swr-text-4) 18%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup[data-status="reading"] .swr-stgroup__dot {
+    background: var(--swr-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--swr-accent) 20%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup[data-status="want"] .swr-stgroup__dot {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--swr-warn) 22%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup[data-status="finished"] .swr-stgroup__dot {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--swr-ok) 22%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup__name {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-stgroup__count {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.80);
+    color: var(--swr-text-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-stgroup__count {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: var(--swr-text-2);
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"] .swr-stgroup__empty {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.58);
+    color: var(--swr-text-3);
+    font-size: 12.5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-stgroup__empty {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+}
+
+/* 收藏 / 筛选为空时的玻璃态空视图 */
+html[data-swr-skin="glass"] .swr-empty--in {
+    padding: 56px 24px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.60);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-empty--in {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"] .swr-empty__ico {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    color: var(--swr-accent);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--swr-glass-deep, #262f85) 30%, transparent);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-empty__ico {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+/* ---------- 7. 四周熔融液态起伏玻璃台面（主书架 / 阅读状态 / 收藏 / 搜索通用） ---------- */
+.swr-glass-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 光影玻璃风下：将原矩形边框与背景交由 3 层四周熔融液态玻璃层承接 */
+html[data-swr-skin="glass"] .swr-collection,
+html[data-swr-skin="glass"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview--solo .swr-collection,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-collection,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-root .swr-shelfview--solo .swr-collection {
+    position: relative;
+    z-index: 2;
+    margin: 10px 6px 28px;
+    padding: 54px 68px 66px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+/* 隐藏旧版平直顶边高光条，避免横穿液态起伏顶边 */
+html[data-swr-skin="glass"] .swr-collection::before,
+html[data-swr-skin="glass"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection::before,
+html[data-swr-skin="glass"] .swr-root .swr-shelfview--solo .swr-collection::before {
+    display: none !important;
+    content: none !important;
+}
+
+/* 内容层稳稳浮在液态磨砂背景之上、反光边缘之下 */
+html[data-swr-skin="glass"] .swr-collection > :not(.swr-molten-shadow):not(.swr-molten-bg):not(.swr-molten-rim) {
+    position: relative;
+    z-index: 2;
+}
+
+/* Layer 0：柔和连续模糊的贴轮廓悬浮阴影（无断层条纹） */
+html[data-swr-skin="glass"] .swr-molten-shadow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+    filter: blur(18px);
+}
+
+html[data-swr-skin="glass"] .swr-molten-shadow__fill {
+    fill: rgba(25, 36, 86, 0.085);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-molten-shadow__fill {
+    fill: rgba(0, 0, 0, 0.36);
+}
+
+/* Layer 1：静态矢量 Alpha Mask 裁切的实时磨砂液态玻璃底面（同步裁切 backdrop-filter，彻底消除四角直角溢色与闪烁） */
+html[data-swr-skin="glass"] .swr-molten-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 64px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201000%201000'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23000'%20d='M%2068,22%20C%20165,10%20255,36%20375,22%20C%20495,8%20605,35%20735,19%20C%20825,8%20892,16%20934,24%20C%20968,30%20986,52%20986,92%20C%20986,205%20970,315%20982,445%20C%20992,565%20968,695%20982,825%20C%20988,882%20988,916%20976,944%20C%20964,972%20940,984%20898,982%20C%20785,976%20675,990%20545,976%20C%20415,962%20295,990%20165,976%20C%20112,970%2074,982%2050,966%20C%2024,950%2014,922%2016,872%20C%2022,745%2010,610%2022,475%20C%2032,350%2010,225%2018,108%20C%2021,64%2032,27%2068,22%20Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201000%201000'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23000'%20d='M%2068,22%20C%20165,10%20255,36%20375,22%20C%20495,8%20605,35%20735,19%20C%20825,8%20892,16%20934,24%20C%20968,30%20986,52%20986,92%20C%20986,205%20970,315%20982,445%20C%20992,565%20968,695%20982,825%20C%20988,882%20988,916%20976,944%20C%20964,972%20940,984%20898,982%20C%20785,976%20675,990%20545,976%20C%20415,962%20295,990%20165,976%20C%20112,970%2074,982%2050,966%20C%2024,950%2014,922%2016,872%20C%2022,745%2010,610%2022,475%20C%2032,350%2010,225%2018,108%20C%2021,64%2032,27%2068,22%20Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.30) 48%, rgba(255, 255, 255, 0.46) 100%),
+        var(--swr-glass-sheet);
+    backdrop-filter: blur(28px) saturate(1.25);
+    -webkit-backdrop-filter: blur(28px) saturate(1.25);
+    backface-visibility: hidden;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-molten-bg {
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(255, 255, 255, 0.045) 100%),
+        var(--swr-glass-sheet);
+}
+
+/* Layer 3：贴合四周液态波浪轮廓的双层晶润高光边（non-scaling-stroke 任意宽高不失真） */
+html[data-swr-skin="glass"] .swr-molten-rim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    overflow: visible;
+}
+
+html[data-swr-skin="glass"] .swr-molten-rim__glow {
+    fill: none;
+    stroke: url(#swr-molten-glow-grad);
+    stroke-width: 5.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.42;
+}
+
+html[data-swr-skin="glass"] .swr-molten-rim__edge {
+    fill: none;
+    stroke: url(#swr-molten-rim-grad);
+    stroke-width: 1.85;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+/* 浅色模式：液态边缘高光渐变（冷白 + 主题色折射高光） */
+html[data-swr-skin="glass"] .swr-mrim-s1 { stop-color: rgba(255, 255, 255, 0.96); }
+html[data-swr-skin="glass"] .swr-mrim-s2 { stop-color: var(--swr-accent-2, rgba(130, 175, 255, 0.85)); stop-opacity: 0.78; }
+html[data-swr-skin="glass"] .swr-mrim-s3 { stop-color: rgba(255, 255, 255, 0.94); }
+html[data-swr-skin="glass"] .swr-mrim-s4 { stop-color: rgba(255, 255, 255, 0.56); }
+
+html[data-swr-skin="glass"] .swr-mglow-s1 { stop-color: rgba(255, 255, 255, 0.85); }
+html[data-swr-skin="glass"] .swr-mglow-s2 { stop-color: var(--swr-accent-2, rgba(130, 175, 255, 0.65)); stop-opacity: 0.42; }
+html[data-swr-skin="glass"] .swr-mglow-s3 { stop-color: rgba(255, 255, 255, 0.55); }
+
+/* 深色模式：暗夜晶透液态高光渐变 */
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-molten-rim__glow {
+    opacity: 0.24;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mrim-s1 { stop-color: rgba(255, 255, 255, 0.32); }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mrim-s2 { stop-color: var(--swr-accent-2, rgba(130, 175, 255, 0.6)); stop-opacity: 0.52; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mrim-s3 { stop-color: rgba(255, 255, 255, 0.24); }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mrim-s4 { stop-color: rgba(255, 255, 255, 0.12); }
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mglow-s1 { stop-color: rgba(255, 255, 255, 0.28); }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mglow-s2 { stop-color: var(--swr-accent-2, rgba(130, 175, 255, 0.5)); stop-opacity: 0.32; }
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-mglow-s3 { stop-color: rgba(255, 255, 255, 0.14); }
+
+@media (max-width: 760px) {
+    html[data-swr-skin="glass"] .swr-collection,
+    html[data-swr-skin="glass"] .swr-root[data-divider] .swr-shelfview--solo .swr-collection,
+    html[data-swr-skin="glass"] .swr-root .swr-shelfview--solo .swr-collection {
+        margin: 8px 2px 22px;
+        padding: 42px 38px 52px;
+    }
+}
+/* ---------- 8. 外观弹窗（.swr-modal--look）光影玻璃风明暗可读性修复 ---------- */
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__box--look {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 250, 255, 0.74) 100%);
+    backdrop-filter: blur(32px) saturate(1.65);
+    -webkit-backdrop-filter: blur(32px) saturate(1.65);
+    color: var(--swr-text);
+    border: 1.5px solid rgba(255, 255, 255, 0.90);
+    box-shadow: 0 28px 60px -18px rgba(24, 34, 80, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__box--look::after {
+    opacity: 0.05;
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__title {
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__sub {
+    color: var(--swr-text-2);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-look__label {
+    color: var(--swr-text-2);
+    font-weight: 600;
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-setcard__ico {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, var(--swr-accent)) 0%, var(--swr-glass-grad-2, var(--swr-accent-2)) 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--swr-accent) 45%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-look .swr-seg--pill {
+    background: rgba(255, 255, 255, 0.54);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow: inset 0 1px 3px rgba(24, 34, 80, 0.08);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-look .swr-seg--pill button {
+    color: var(--swr-text-2);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-look .swr-seg--pill button:hover {
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-look .swr-seg--pill button.is-on {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, var(--swr-accent)) 0%, var(--swr-glass-grad-2, var(--swr-accent-2)) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--swr-accent) 55%, transparent);
+}
+
+/* 深色模式下的外观弹窗 */
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-modal__box--look {
+    background: linear-gradient(155deg, rgba(24, 30, 46, 0.84) 0%, rgba(18, 22, 36, 0.78) 100%);
+    color: var(--swr-text);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 30px 64px -18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-modal__title {
+    color: #ffffff;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-modal__sub,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-look__label {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-look .swr-seg--pill {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-look .swr-seg--pill button {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-look .swr-seg--pill button:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-look .swr-seg--pill button.is-on {
+    color: #ffffff;
+}
+/* ---------- 9. 消除 Electron 嵌套 backdrop-filter 导致设置页卡片/按钮内容空白的渲染 Bug ---------- */
+/* 外层玻璃卡片（设置卡 / 笔记卡）本身已做磨砂模糊，内部按钮、分段条、步进器与下拉不再重复叠加 backdrop-filter，
+   避免 Chromium 合成器嵌套 RenderPass 耗尽导致滚动后卡片文字与胶囊内容变白消失 */
+html[data-swr-skin="glass"] .swr-setcard,
+html[data-swr-skin="glass"] .swr-note {
+    position: relative;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 250, 255, 0.64) 100%);
+    backdrop-filter: blur(16px) saturate(1.25);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-setcard,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-note {
+    background: linear-gradient(155deg, rgba(24, 30, 46, 0.76) 0%, rgba(18, 22, 36, 0.66) 100%);
+}
+
+html[data-swr-skin="glass"] .swr-setcard .swr-btn,
+html[data-swr-skin="glass"] .swr-setcard .swr-pillbtn,
+html[data-swr-skin="glass"] .swr-setcard .swr-toolpill,
+html[data-swr-skin="glass"] .swr-setcard .swr-seg--pill,
+html[data-swr-skin="glass"] .swr-setcard .swr-step,
+html[data-swr-skin="glass"] .swr-setcard .swr-dd,
+html[data-swr-skin="glass"] .swr-setcard .swr-skin,
+html[data-swr-skin="glass"] .swr-note .swr-btn,
+html[data-swr-skin="glass"] .swr-note .swr-pillbtn,
+html[data-swr-skin="glass"] .swr-collection .swr-btn,
+html[data-swr-skin="glass"] .swr-collection .swr-pillbtn,
+html[data-swr-skin="glass"] .swr-collection .swr-toolpill,
+html[data-swr-skin="glass"] .swr-collection .swr-catadd,
+html[data-swr-skin="glass"] .swr-collection .swr-catpill,
+html[data-swr-skin="glass"] .swr-collection .swr-dd,
+html[data-swr-skin="glass"] .swr-modal .swr-btn,
+html[data-swr-skin="glass"] .swr-modal .swr-seg--pill,
+html[data-swr-skin="glass"] .swr-modal .swr-skin,
+html[data-swr-skin="glass"] .swr-modal .swr-modal__x {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+/* ---------- 10. 修复阅读复盘弹窗（.swr-modal__box--review）滚动区空白 Bug ---------- */
+/* Chromium/Electron 下 overflow:hidden + backdrop-filter 容器内嵌 overflow-y:auto 滚动区与嵌套 backdrop-filter 按钮时，
+   滚动内容层会被合成器丢弃为纯白；对复盘大弹窗及其内部所有按钮/标签页关闭嵌套 backdrop-filter，改用高质感通透玻璃渐变 */
+html[data-swr-skin="glass"] .swr-modal__box--review {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 248, 255, 0.93) 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 28px 68px -18px rgba(20, 30, 74, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--review {
+    background: linear-gradient(160deg, rgba(22, 28, 46, 0.95) 0%, rgba(14, 18, 34, 0.94) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 30px 72px -16px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-modal__box--review .swr-rev-body {
+    background: linear-gradient(180deg, rgba(244, 248, 255, 0.85) 0%, rgba(248, 250, 255, 0.92) 100%);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--review .swr-rev-body {
+    background: linear-gradient(180deg, rgba(16, 20, 36, 0.86) 0%, rgba(12, 16, 28, 0.92) 100%);
+}
+
+html[data-swr-skin="glass"] .swr-modal__box--review .swr-rev-card {
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px -12px rgba(24, 34, 80, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--review .swr-rev-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* 彻底清除所有弹窗内部控件的嵌套 backdrop-filter（含复盘标签页、导出按钮、关闭按钮、继续攻读按钮等） */
+html[data-swr-skin="glass"] .swr-modal .swr-rev-export,
+html[data-swr-skin="glass"] .swr-modal .swr-rev-empty__btn,
+html[data-swr-skin="glass"] .swr-modal .swr-rev-close,
+html[data-swr-skin="glass"] .swr-modal .swr-rev-tabs,
+html[data-swr-skin="glass"] .swr-modal .swr-mtabs,
+html[data-swr-skin="glass"] .swr-modal .swr-pillbtn,
+html[data-swr-skin="glass"] .swr-modal .swr-toolpill,
+html[data-swr-skin="glass"] .swr-modal .swr-dd,
+html[data-swr-skin="glass"] .swr-modal .swr-step {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+/* ---------- 11. 全站深度校核补丁：消除剩余嵌套 backdrop-filter 与明暗对比隐患 ---------- */
+/* 1) 书籍编辑弹窗与其它滚动弹窗：避免 overflow + backdrop-filter 滚动空白 */
+html[data-swr-skin="glass"] .swr-modal__box--bookedit,
+html[data-swr-skin="glass"] .swr-modal__box--pick,
+html[data-swr-skin="glass"] .swr-modal__box--day {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 248, 255, 0.92) 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--bookedit,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--pick,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal__box--day {
+    background: linear-gradient(160deg, rgba(22, 28, 46, 0.95) 0%, rgba(14, 18, 34, 0.94) 100%);
+}
+
+/* 2) 彻底清除弹窗、阅读弹出层与书架卡片内部的嵌套 backdrop-filter，避免多书滚动卡顿或掉字 */
+html[data-swr-skin="glass"] .swr-modal .swr-bookedit__pill,
+html[data-swr-skin="glass"] .swr-modal .swr-bookedit__cbtn,
+html[data-swr-skin="glass"] .swr-modal .swr-skin-add,
+html[data-swr-skin="glass"] .swr-pop .swr-pop__btn,
+html[data-swr-skin="glass"] .swr-pop .swr-btn,
+html[data-swr-skin="glass"] .swr-typepop .swr-btn,
+html[data-swr-skin="glass"] .swr-typepop .swr-seg--pill,
+html[data-swr-skin="glass"] .swr-typepop .swr-step,
+html[data-swr-skin="glass"] .swr-searchpop .swr-btn,
+html[data-swr-skin="glass"] .swr-searchpop .swr-search__modes,
+html[data-swr-skin="glass"] .swr-collection .swr-gal-pct,
+html[data-swr-skin="glass"] .swr-collection .swr-book__more,
+html[data-swr-skin="glass"] .swr-collection .swr-book__chk,
+html[data-swr-skin="glass"] .swr-batchbar .swr-btn,
+html[data-swr-skin="glass"] .swr-batchbar .swr-pillbtn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 3) 外观弹窗「+ 自定义」与关闭按钮明暗高对比兜底 */
+html[data-swr-skin="glass"] .swr-modal--look .swr-skin-add,
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__x {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    color: var(--swr-text-2);
+}
+
+html[data-swr-skin="glass"] .swr-modal--look .swr-skin-add:hover,
+html[data-swr-skin="glass"] .swr-modal--look .swr-modal__x:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.68) 100%);
+    color: var(--swr-accent);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-skin-add,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-modal__x {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-skin-add:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-modal--look .swr-modal__x:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
+    color: #ffffff;
+}
+/* ---------- 12. 阅读界面：顶栏、左右目录/笔记抽屉与底部液态进度条统一光影玻璃风 ---------- */
+
+/* 1) 阅读顶栏：统一悬浮磨砂玻璃胶囊（覆盖所有 data-barstyle，避免样式割裂） */
+html[data-swr-skin="glass"] .swr-reader .swr-rhead,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead {
+    top: 14px;
+    left: 20px;
+    right: 20px;
+    height: 46px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(246, 250, 255, 0.66) 100%);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    box-shadow: 0 12px 32px -12px rgba(24, 34, 80, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader .swr-rhead,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader[data-barstyle] .swr-rhead {
+    background: linear-gradient(180deg, rgba(24, 30, 48, 0.82) 0%, rgba(16, 20, 36, 0.72) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: var(--swr-text);
+}
+
+/* 隐藏 mist/folio 的渐变遮罩条，避免和悬浮玻璃胶囊冲突 */
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead::before,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot::before {
+    display: none !important;
+    content: none !important;
+}
+
+/* 抽屉展开时顶栏自动避让悬浮玻璃目录/笔记栏 */
+html[data-swr-skin="glass"] .swr-reader:has(.swr-toc:not(.is-closed)) .swr-rhead,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle]:has(.swr-toc:not(.is-closed)) .swr-rhead {
+    left: 304px;
+}
+
+html[data-swr-skin="glass"] .swr-reader:has(.swr-marks:not(.is-closed)) .swr-rhead,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle]:has(.swr-marks:not(.is-closed)) .swr-rhead {
+    right: 304px;
+}
+
+/* 顶栏内部左右分组去掉 islands 的双层胶囊嵌套 */
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead__left,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead__tools {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 0;
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rhead__title,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead__title {
+    color: var(--swr-text);
+    font-weight: 700;
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rhead__sub,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rhead__sub {
+    color: var(--swr-text-3);
+}
+
+/* 顶栏内所有按钮：轻盈通透，无嵌套 backdrop-filter */
+html[data-swr-skin="glass"] .swr-rhead .swr-rhead__back,
+html[data-swr-skin="glass"] .swr-rhead .swr-rhead__modebtn,
+html[data-swr-skin="glass"] .swr-rhead .swr-ibtn {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--swr-text-2);
+    border-radius: 999px;
+}
+
+html[data-swr-skin="glass"] .swr-rhead .swr-rhead__back:hover,
+html[data-swr-skin="glass"] .swr-rhead .swr-rhead__modebtn:hover,
+html[data-swr-skin="glass"] .swr-rhead .swr-ibtn:hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.90);
+    color: var(--swr-accent);
+    box-shadow: 0 4px 12px -6px rgba(24, 34, 80, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    transform: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rhead .swr-rhead__back:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rhead .swr-rhead__modebtn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rhead .swr-ibtn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"] .swr-rhead .swr-rhead__modebtn.is-on,
+html[data-swr-skin="glass"] .swr-rhead .swr-ibtn.is-on {
+    background: linear-gradient(135deg, var(--swr-glass-grad-1, var(--swr-accent)) 0%, var(--swr-glass-grad-2, var(--swr-accent-2)) 100%);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--swr-accent) 52%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* 2) 左侧目录（.swr-toc）与右侧划线笔记栏（.swr-marks）：完整悬浮圆角磨砂玻璃抽屉 */
+html[data-swr-skin="glass"] .swr-toc,
+html[data-swr-skin="glass"] .swr-marks {
+    top: 14px;
+    bottom: 14px;
+    width: 276px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.76) 100%);
+    backdrop-filter: blur(26px) saturate(1.45);
+    -webkit-backdrop-filter: blur(26px) saturate(1.45);
+    -webkit-mask-image: none;
+    mask-image: none;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 20px 48px -16px rgba(24, 34, 80, 0.20), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    overflow: hidden;
+}
+
+html[data-swr-skin="glass"] .swr-toc {
+    left: 14px;
+}
+
+html[data-swr-skin="glass"] .swr-marks {
+    right: 14px;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-marks {
+    background: linear-gradient(160deg, rgba(22, 28, 46, 0.88) 0%, rgba(14, 18, 34, 0.80) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 22px 52px -14px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-toc .swr-panel-mini__head,
+html[data-swr-skin="glass"] .swr-marks .swr-panel-mini__head {
+    padding: 16px 16px 13px 18px;
+    gap: 8px;
+    border-bottom: 1px solid rgba(24, 34, 80, 0.08);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc .swr-panel-mini__head,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-marks .swr-panel-mini__head {
+    border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+html[data-swr-skin="glass"] .swr-toc .swr-panel-mini__head b,
+html[data-swr-skin="glass"] .swr-marks .swr-panel-mini__head b {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--swr-text);
+}
+
+html[data-swr-skin="glass"] .swr-toc .swr-panel-mini__head > span,
+html[data-swr-skin="glass"] .swr-marks .swr-panel-mini__head > span {
+    font-size: 11px;
+    letter-spacing: 0;
+    color: var(--swr-text-3);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(24, 34, 80, 0.06);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc .swr-panel-mini__head > span,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-marks .swr-panel-mini__head > span {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.65);
+}
+
+html[data-swr-skin="glass"] .swr-toc .swr-panel-mini__x,
+html[data-swr-skin="glass"] .swr-marks .swr-panel-mini__x {
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    color: var(--swr-text-2);
+    border-radius: 999px;
+    box-shadow: 0 4px 10px -6px rgba(24, 34, 80, 0.16);
+}
+
+html[data-swr-skin="glass"] .swr-toc .swr-panel-mini__x:hover,
+html[data-swr-skin="glass"] .swr-marks .swr-panel-mini__x:hover {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--swr-accent);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc .swr-panel-mini__x,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-marks .swr-panel-mini__x {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.80);
+    box-shadow: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc .swr-panel-mini__x:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-marks .swr-panel-mini__x:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+html[data-swr-skin="glass"] .swr-marks .swr-mtabs {
+    margin: 10px 12px 6px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* 目录列表：清除旧版左侧竖线、横向渐变淡出与右留白，改为整洁通栏玻璃目录项 */
+html[data-swr-skin="glass"] .swr-toc__list {
+    padding: 10px 12px 18px;
+    gap: 4px;
+    background-image: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 8px, #000 calc(100% - 14px), transparent 100%);
+}
+
+html[data-swr-skin="glass"] .swr-toc__item {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--swr-text-2);
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+html[data-swr-skin="glass"] .swr-toc__item::before {
+    display: none;
+}
+
+html[data-swr-skin="glass"] .swr-toc__item[data-level="1"] {
+    margin-left: 0;
+    max-width: none;
+    padding-left: 26px;
+    font-size: 12.5px;
+    color: var(--swr-text-3);
+}
+
+html[data-swr-skin="glass"] .swr-toc__item[data-level="2"] {
+    margin-left: 0;
+    max-width: none;
+    padding-left: 38px;
+    font-size: 12px;
+    color: var(--swr-text-3);
+}
+
+html[data-swr-skin="glass"] .swr-toc__item:hover {
+    background: rgba(255, 255, 255, 0.68);
+    border-color: rgba(255, 255, 255, 0.90);
+    color: var(--swr-text);
+    transform: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc__item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+html[data-swr-skin="glass"] .swr-toc__item.is-on {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--swr-accent) 14%, rgba(255, 255, 255, 0.84)) 0%,
+        color-mix(in srgb, var(--swr-accent-2, var(--swr-accent)) 10%, rgba(255, 255, 255, 0.68)) 100%);
+    border-color: color-mix(in srgb, var(--swr-accent) 28%, rgba(255, 255, 255, 0.92));
+    color: var(--swr-accent);
+    font-weight: 600;
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--swr-accent) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transform: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-toc__item.is-on {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--swr-accent) 26%, rgba(255, 255, 255, 0.08)) 0%,
+        color-mix(in srgb, var(--swr-accent-2, var(--swr-accent)) 18%, rgba(255, 255, 255, 0.05)) 100%);
+    border-color: color-mix(in srgb, var(--swr-accent-2, var(--swr-accent)) 44%, rgba(255, 255, 255, 0.18));
+    color: #ffffff;
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* 3) 底部进度条（.swr-rfoot）：悬浮磨砂玻璃胶囊 + 液态渐变进度轨 */
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot {
+    left: 50%;
+    right: auto;
+    bottom: 14px;
+    width: min(620px, calc(100% - 40px));
+    height: 44px;
+    padding: 0 12px;
+    gap: 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(246, 250, 255, 0.66) 100%);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    box-shadow: 0 14px 36px -12px rgba(24, 34, 80, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    transform: translate(-50%, 10px);
+}
+
+html[data-swr-skin="glass"] .swr-reader.is-foot-on .swr-rfoot,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle].is-foot-on .swr-rfoot {
+    transform: translate(-50%, 0);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader .swr-rfoot,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader[data-barstyle] .swr-rfoot {
+    background: linear-gradient(180deg, rgba(24, 30, 48, 0.82) 0%, rgba(16, 20, 36, 0.72) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* 底部上一章 / 下一章按钮与百分比胶囊：轻盈融入玻璃底栏，无嵌套模糊 */
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__btn,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__btn {
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--swr-text-2);
+    font-family: inherit;
+    border-radius: 999px;
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__btn:hover,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__btn:hover {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.90);
+    color: var(--swr-accent);
+    transform: none;
+    box-shadow: 0 4px 12px -6px rgba(24, 34, 80, 0.16);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader .swr-rfoot__btn:hover,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader[data-barstyle] .swr-rfoot__btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+/* 液态渐变进度轨道与晶润滑块 */
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__track,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(24, 34, 80, 0.10);
+    box-shadow: inset 0 1px 2px rgba(24, 34, 80, 0.12);
+}
+
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__track::before {
+    display: none;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader .swr-rfoot__track,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader[data-barstyle] .swr-rfoot__track {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__track i,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__track i {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--swr-glass-grad-1, var(--swr-accent)) 0%, var(--swr-glass-grad-2, var(--swr-accent-2)) 100%);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--swr-accent) 42%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__track b,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__track b {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--swr-accent);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--swr-accent) 45%, transparent);
+}
+
+html[data-swr-skin="glass"] .swr-reader .swr-rfoot__pct,
+html[data-swr-skin="glass"] .swr-reader[data-barstyle] .swr-rfoot__pct {
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 2px 9px;
+    color: var(--swr-accent);
+    font-weight: 700;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader .swr-rfoot__pct,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-reader[data-barstyle] .swr-rfoot__pct {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+html[data-swr-skin="glass"] .swr-rfoot__tip,
+html[data-swr-skin="glass"] .swr-rfoot__back {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.82) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    color: var(--swr-text);
+    box-shadow: 0 10px 26px -10px rgba(24, 34, 80, 0.22);
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rfoot__tip,
+html[data-swr-skin="glass"][data-swr-dark="1"] .swr-rfoot__back {
+    background: linear-gradient(180deg, rgba(24, 30, 48, 0.92) 0%, rgba(16, 20, 36, 0.86) 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   13. 彩虹主题色 (Balanced Luminous Rainbow Theme)
+   ========================================================================== */
+
+/* 经典模式基础色板（浅色，清透虹彩紫粉） */
+[data-swr-skin="rainbow"] {
+    --swr-accent: #7160cc;
+    --swr-accent-2: #c96ba0;
+    --swr-accent-soft: #f2edfe;
+    --swr-accent-soft-2: #fbf0f6;
+    --swr-brand-deep: #4e3b94;
+    --swr-brand-mid: #7160cc;
+    --swr-brand-3: #b5a3ee;
+    --swr-bg: #f8f6fc;
+    --swr-rail-bg: #efeaf8;
+    --swr-panel-bg: #f4effb;
+    --swr-banner-1: #eae1fa;
+    --swr-banner-2: #f3ecfc;
+    --swr-banner-3: #faf7fe;
+    --swr-line: #ece7f5;
+    --swr-line-2: #dfd6ee;
+    --swr-line-3: #cbbfe3;
+    --swr-track: #e8e1f4;
+    --swr-track-2: #d6cae9;
+}
+
+/* 经典模式基础色板（夜间） */
+[data-swr-dark="1"][data-swr-skin="rainbow"] {
+    --swr-accent: #b5a8f2;
+    --swr-accent-2: #e3a1c4;
+}
+
+/* 通用清透虹彩进度条 */
+html[data-swr-rainbow="1"] .swr-book__bar i,
+html[data-swr-rainbow="1"] .swr-rfoot__track i,
+html[data-swr-rainbow="1"] .swr-reader[data-barstyle] .swr-rfoot__track i {
+    background: linear-gradient(90deg, #ee7c9c 0%, #f2b76d 28%, #5cc4a3 56%, #5daee8 80%, #927de6 100%);
+}
+
+html[data-swr-skin="rainbow"] .swr-btn--primary,
+html[data-swr-skin="rainbow"] .swr-cpop__btn--primary,
+html[data-swr-skin="rainbow"] .swr-detail__savebtn {
+    background: linear-gradient(135deg, #d1689e 0%, #7d66cf 52%, #4798d6 100%);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+html[data-swr-skin="rainbow"] .swr-btn--primary:hover,
+html[data-swr-skin="rainbow"] .swr-cpop__btn--primary:hover,
+html[data-swr-skin="rainbow"] .swr-detail__savebtn:hover {
+    filter: brightness(1.06);
+}
+
+/* 彩虹色卡微光泽 */
+.swr-skin[data-skin="rainbow"] i {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62), 0 0 5px rgba(130, 100, 215, 0.24);
+}
+
+/* 光影玻璃风 · 清透虹彩流动底板（浅色） */
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-gb--1 {
+    background: radial-gradient(circle at 38% 44%, #f296b4 0%, #f7be86 45%, transparent 74%);
+    opacity: 0.64;
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-gb--2 {
+    background: radial-gradient(circle at 55% 45%, #7cc4f0 0%, #7dd6ba 47%, transparent 74%);
+    opacity: 0.68;
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-gb--3 {
+    background: radial-gradient(circle at 50% 50%, #f7d688 0%, #efa1c3 49%, transparent 72%);
+    opacity: 0.64;
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-gb--4 {
+    background: radial-gradient(circle at 46% 46%, #b69ef0 0%, #8cbbf0 49%, transparent 76%);
+    opacity: 0.65;
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-gb-plane {
+    background: linear-gradient(90deg, transparent 0%, #f29cb8 18%, #f5cb85 38%, #7ed4b8 56%, #7cc0ee 74%, #b49eee 88%, transparent 100%);
+    opacity: 0.30;
+}
+
+/* 光影玻璃风 · 清透虹彩流动底板（夜间） */
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .swr-gb--1 {
+    background: radial-gradient(circle at 38% 44%, #b04675 0%, #b56c3b 47%, transparent 74%);
+    opacity: 0.50;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .swr-gb--2 {
+    background: radial-gradient(circle at 55% 45%, #2c7ba8 0%, #2a856c 47%, transparent 74%);
+    opacity: 0.48;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .swr-gb--3 {
+    background: radial-gradient(circle at 50% 50%, #a87b39 0%, #9f4673 49%, transparent 72%);
+    opacity: 0.42;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .swr-gb--4 {
+    background: radial-gradient(circle at 46% 46%, #6e54b3 0%, #3a6ab0 49%, transparent 76%);
+    opacity: 0.50;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .swr-gb-plane {
+    background: linear-gradient(90deg, transparent 0%, #b8537c 18%, #b88a42 38%, #348a72 56%, #3980b3 74%, #765db8 88%, transparent 100%);
+    opacity: 0.20;
+}
+
+/* 光影玻璃风 · 清透虹彩流光 3D Hero 卡 */
+@keyframes swr-rainbow-flow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .u3d-card {
+    background: linear-gradient(135deg, #d87ba0 0%, #dfa677 26%, #62b8a4 56%, #5da2dc 80%, #9277d6 100%);
+    background-size: 180% 180%;
+    animation: swr-rainbow-flow 13s ease-in-out infinite;
+}
+
+html[data-swr-skin="glass"][data-swr-dark="1"][data-swr-rainbow="1"] .u3d-card {
+    background: linear-gradient(135deg, #964468 0%, #99653c 26%, #347a6c 56%, #336796 80%, #614b9e 100%);
+    background-size: 180% 180%;
+    animation: swr-rainbow-flow 13s ease-in-out infinite;
+}
+
+/* 光影玻璃风 · 清透虹彩液态进度条 & 主按钮 */
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-liquid-tube i {
+    background: linear-gradient(90deg, #ee7c9c 0%, #f2b76d 28%, #5cc4a3 56%, #5daee8 80%, #927de6 100%);
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-btn--primary,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-cpop__btn--primary,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-detail__savebtn,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-cta-primary {
+    background: linear-gradient(135deg, #d1689e 0%, #7d66cf 52%, #4798d6 100%);
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    color: #ffffff;
+    box-shadow: 0 10px 23px -8px rgba(105, 82, 185, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.50);
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-btn--primary:hover,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-cpop__btn--primary:hover,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-detail__savebtn:hover,
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-cta-primary:hover {
+    background: linear-gradient(135deg, #d1689e 0%, #7d66cf 52%, #4798d6 100%);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 27px -8px rgba(105, 82, 185, 0.50), inset 0 1.5px 0 rgba(255, 255, 255, 0.64);
+}
+
+html[data-swr-skin="glass"][data-swr-rainbow="1"] .swr-nav__dot {
+    background: linear-gradient(135deg, #ee82a2 0%, #8c78dc 55%, #62b4ec 100%);
+}
+
